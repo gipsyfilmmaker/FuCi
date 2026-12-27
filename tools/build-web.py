@@ -19,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORE = ROOT / "src" / "FuCi.Core"
 WEB = ROOT / "web"
 SRC = WEB / "src"
+DOCS = ROOT / "docs"
 
 
 def read(path: pathlib.Path) -> str:
@@ -128,6 +129,13 @@ def main() -> int:
     output = WEB / "index.html"
     output.write_text(html, encoding="utf-8", newline="\n")
 
+    # GitHub Pages' "Deploy from a branch" source can only be / (root) or /docs.
+    # Keep a byte-identical copy in docs/ so the main /docs publishing source
+    # serves the interactive single-file demo instead of this repo's README.
+    DOCS.mkdir(parents=True, exist_ok=True)
+    published = DOCS / "index.html"
+    published.write_bytes(output.read_bytes())
+
     word_count = sum(len(words) for words in data.values())
     print(f"word entries: {word_count} ({', '.join(k + '=' + str(len(v)) for k, v in data.items())})")
     print(
@@ -139,6 +147,7 @@ def main() -> int:
         )
     )
     print(f"wrote {output.relative_to(ROOT)} ({output.stat().st_size:,} bytes)")
+    print(f"mirrored {published.relative_to(ROOT)} ({published.stat().st_size:,} bytes)")
     return 0
 
 

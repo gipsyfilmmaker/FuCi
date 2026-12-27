@@ -8,7 +8,7 @@
 
 | 用途 | 放哪里 | 用户怎么用 |
 | --- | --- | --- |
-| 立即试玩（不装东西） | **GitHub Pages**，发布分支 `main` 的 `/web` 目录 | 打开 `https://gipsyfilmmaker.github.io/FuCi/`，浏览器里直接造诗、复制、导出 TXT |
+| 立即试玩（不装东西） | **GitHub Pages**，发布分支 `main` 的 `/docs` 目录 | 打开 `https://gipsyfilmmaker.github.io/FuCi/`，浏览器里直接造诗、复制、导出 TXT |
 | Windows 完整版 | **GitHub Releases** | 下载 `FuCi-v1.0.0-zh-CN.exe`（或保留中文文件名） |
 | 可信、可审查、可复现 | 仓库源码：`src/`、`web/`、`tools/`、`assets/`、构建脚本、文档、测试 | 看实现、提 Issue、自己从源码构建 |
 
@@ -30,6 +30,8 @@ FuCi/
 ├─ tools/                       # 图标、词典、HTML 构建
 ├─ assets/                      # 图标 + 名词种子词典（约 1 MB）
 ├─ docs/                        # 架构、截图、示例诗稿/诗卡、AI Works 封面
+│  ├─ index.html               # GitHub Pages 站点入口（web/index.html 的逐字节副本）
+│  └─ .nojekyll                # 让 Pages 原样提供单文件 HTML，不经过 Jekyll
 └─ dist/                        # 中文 EXE + SHA256SUMS.txt（约 1.3 MB；另可在 Releases 提供下载）
 ```
 
@@ -43,13 +45,15 @@ FuCi/
 
 ## 1）开启 GitHub Pages（在线试玩）
 
-在仓库页面：`Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: main /web → Save`。
+在仓库页面：`Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: main /docs → Save`。
 
 发布后通常会得到：
 
 `https://gipsyfilmmaker.github.io/FuCi/`
 
 这个地址可以直接作为 AI Works 项目的「在线体验」链接。网页版纯前端、无服务器、无 API Key；因为 `web/index.html` 是单文件，不需要额外静态资源或 Jekyll 构建。
+
+> **为什么不是 `/web`？** GitHub Pages 的 “Deploy from a branch” 文件夹下拉框只列出 `/ (root)` 和 `/docs`（GitHub 官方限制，不是仓库问题），搜索 `web` 会显示 “No results found”。所以仓库把 `web/index.html` 同步了一份到 `docs/index.html`，并放了 `docs/.nojekyll`；`tools/build-web.py` 每次重新构建网页时会自动同步 `docs/index.html`，不会再出现两份不同步的问题。如果更想保留 `/web` 目录名，可以改用 GitHub Actions 的 Pages 部署（upload-pages-artifact 指定 `web`），但维护一个 workflow 比 `/docs` 方案复杂，当前不需要。
 
 ## 2）用 Releases 发 Windows EXE
 
