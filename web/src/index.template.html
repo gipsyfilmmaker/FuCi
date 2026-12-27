@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="浮辞 · 轻量网页版现代诗生成器：纯离线、零模型、不联网，一键复制与导出 TXT。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>浮辞 · 网页轻量版</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2335574b'/%3E%3Ccircle cx='48' cy='15' r='4' fill='%23b0462e'/%3E%3Ctext x='10' y='45' font-size='38' fill='%23fff7e6' font-family='KaiTi,serif'%3E%E6%B5%AE%3C/text%3E%3C/svg%3E">
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <a class="skip-link" href="#paperScroll">跳到诗稿</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">浮</div>
+        <div>
+          <h1>浮辞</h1>
+          <div class="brand-sub">网页轻量版 · FUSHI VERSE LAB</div>
+        </div>
+      </div>
+      <div class="offline-pill"><span class="dot" aria-hidden="true"></span>纯离线 · 零模型 · 不联网</div>
+    </header>
+
+    <main class="workspace">
+      <section class="card recipe" aria-labelledby="recipeTitle">
+        <div class="section-kicker">造诗配方</div>
+        <h2 id="recipeTitle">三枚旋钮，批量造诗</h2>
+        <p class="recipe-lede">词藻管够，逻辑不包。</p>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-name" for="count">生成数量</label>
+            <div class="slider-value"><output id="countOut" for="count">12</output><span class="unit">首</span></div>
+          </div>
+          <input id="count" type="range" min="1" max="36" step="1" value="12" aria-describedby="countHint">
+          <div class="slider-hint" id="countHint">一次最多 36 首，网页版也能一口气写完。</div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-name" for="line">平均单句长度</label>
+            <div class="slider-value"><output id="lineOut" for="line">10</output><span class="unit">字</span></div>
+          </div>
+          <input id="line" type="range" min="4" max="24" step="1" value="10" aria-describedby="lineHint">
+          <div class="slider-hint" id="lineHint">每行平均字数；只算汉字，不算标点。</div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-name" for="poem">平均每首诗的字数</label>
+            <div class="slider-value"><output id="poemOut" for="poem">96</output><span class="unit">字</span></div>
+          </div>
+          <input id="poem" type="range" min="24" max="240" step="1" value="96" aria-describedby="poemHint">
+          <div class="slider-hint" id="poemHint">正文总字数；不含标题、序号与标点。</div>
+        </div>
+
+        <div class="presets" role="group" aria-label="快捷配方">
+          <div class="presets-title">快捷配方</div>
+          <div class="chips">
+            <button class="chip" type="button" data-preset="tipsy" aria-pressed="false" title="6 首 · 平均 8 字/行 · 56 字/首">微醺</button>
+            <button class="chip" type="button" data-preset="addictive" aria-pressed="false" title="18 首 · 平均 11 字/行 · 110 字/首">成瘾</button>
+            <button class="chip" type="button" data-preset="wild" aria-pressed="false" title="30 首 · 平均 14 字/行 · 180 字/首">失控</button>
+          </div>
+        </div>
+
+        <button id="generateBtn" class="generate" type="button">
+          <span>开始造诗</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m0 0-4.5-4.5M16 10l-4.5 4.5"/></svg>
+        </button>
+
+        <div class="recipe-foot">
+          <div>计数只算汉字，不含标题与标点。</div>
+          <div><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 开写 · 纯离线</div>
+        </div>
+      </section>
+
+      <section class="card paper" aria-labelledby="paperTitle">
+        <div class="paper-head">
+          <div class="paper-heading">
+            <h2 id="paperTitle">诗稿</h2>
+            <span class="count-badge" id="batchBadge">等待落笔</span>
+          </div>
+          <div class="actions">
+            <button id="copyBtn" class="action-btn" type="button" disabled aria-label="复制全部诗稿" title="把所有诗稿连同标题、序号和标点复制到剪贴板">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="9.5" height="9.5" rx="2"/><path d="M4 12.5V5.8A2.3 2.3 0 0 1 6.3 3.5h6.7"/></svg>
+              <span id="copyLabel">复制全部</span>
+            </button>
+            <button id="downloadBtn" class="action-btn" type="button" disabled aria-label="导出诗稿为 TXT 文件" title="保存为 UTF-8 with BOM 的 TXT 文件，Windows 记事本可直接打开">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v9.2m0 0 3.3-3.3M10 11.7 6.7 8.4M3.5 15.8h13"/></svg>
+              <span>导出 TXT</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="paper-scroll" id="paperScroll" tabindex="0" aria-label="诗稿区域，可滚动">
+          <div class="empty" id="emptyState">
+            <div class="empty-art" aria-hidden="true">
+              <span class="tag a">月亮</span>
+              <span class="tag b">邮差</span>
+              <span class="tag c">修辞</span>
+              <span class="tag d">明信片</span>
+              <span class="empty-dot one"></span>
+              <span class="empty-dot two"></span>
+              <div class="orbit"><span class="orbit-text">待落笔</span></div>
+            </div>
+            <h3>这一页还空着</h3>
+            <p>调好左边的配方，点一下「开始造诗」。<br>不用联网，词藻都在这一个文件里。</p>
+          </div>
+          <div id="poems" hidden></div>
+        </div>
+
+        <div class="paper-foot">
+          <span id="statLeft">配方：12 首 · 平均 10 字/行 · 96 字/首</span>
+          <span id="statRight">本地引擎就绪</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><div class="nosc">这个页面需要 JavaScript 才能现场造诗。<br>请在现代浏览器中启用 JavaScript，再次打开这份 HTML 文件。</div></noscript>
+
+  <script>window.FUCI_DATA = /*__DATA__*/;</script>
+  <script>/*__ENGINE__*/</script>
+  <script>/*__APP__*/</script>
+</body>
+</html>

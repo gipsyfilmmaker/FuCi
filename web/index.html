@@ -1,0 +1,2070 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="浮辞 · 轻量网页版现代诗生成器：纯离线、零模型、不联网，一键复制与导出 TXT。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>浮辞 · 网页轻量版</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2335574b'/%3E%3Ccircle cx='48' cy='15' r='4' fill='%23b0462e'/%3E%3Ctext x='10' y='45' font-size='38' fill='%23fff7e6' font-family='KaiTi,serif'%3E%E6%B5%AE%3C/text%3E%3C/svg%3E">
+  <style>:root {
+  --canvas: #f1ebdd;
+  --paper: #fffcf5;
+  --paper-soft: #f7f1e5;
+  --ink: #1f2d2a;
+  --ink-soft: #526059;
+  --muted: #737267;
+  --accent: #b0462e;
+  --accent-dark: #8b341f;
+  --accent-soft: #f8e8de;
+  --moss: #35574b;
+  --moss-dark: #28453b;
+  --moss-soft: #e5eee8;
+  --cream: #fff7e6;
+  --border: #ddd1bd;
+  --rule: #e6dccb;
+  --border-soft: #ece4d7;
+  --track: #ded4c3;
+  --ui: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+  --title: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif;
+  --body: "FangSong", "STFangsong", "KaiTi", "Kaiti SC", "Songti SC", "SimSun", serif;
+  --number: Georgia, "Times New Roman", "Songti SC", serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html { min-height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--ui);
+  background:
+    radial-gradient(1100px 540px at 86% -8%, rgba(255, 251, 238, 0.95), transparent 67%),
+    radial-gradient(850px 620px at -8% 100%, rgba(218, 200, 172, 0.32), transparent 70%),
+    var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+::selection { background: rgba(176, 70, 46, 0.17); }
+[hidden] { display: none !important; }
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 25px 30px 20px;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+
+.brand-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--moss);
+  color: var(--cream);
+  font-family: var(--title);
+  font-size: 33px;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 247, 230, 0.12), 0 6px 15px rgba(31, 45, 42, 0.14);
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgba(255, 247, 230, 0.14);
+}
+
+.brand h1 {
+  margin: 0 0 5px;
+  font-family: var(--title);
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.11em;
+}
+
+.offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-top: 7px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.6);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(31, 45, 42, 0.03);
+}
+
+.offline-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--moss);
+  box-shadow: 0 0 0 3px rgba(53, 87, 75, 0.09);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(296px, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  height: clamp(610px, calc(100vh - 142px), 760px);
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--paper) 0%, #fffaf0 100%);
+  box-shadow: 0 16px 38px rgba(64, 49, 28, 0.07), 0 2px 5px rgba(64, 49, 28, 0.035);
+}
+
+/* ---------- 配方卡 ---------- */
+.recipe {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 24px 25px 15px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d8cbbb transparent;
+}
+
+.section-kicker {
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+}
+
+.recipe h2 {
+  margin: 5px 0 4px;
+  font-family: var(--title);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.recipe-lede {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.slider-row { margin-top: 15px; }
+.slider-row:first-of-type { margin-top: 19px; }
+
+.slider-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.slider-name {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.slider-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--accent);
+  font-family: var(--number);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-value .unit {
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.slider-hint {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.3px;
+  line-height: 1.6;
+}
+
+input[type="range"] {
+  --p: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 7px 0 1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input[type="range"]:focus { outline: none; }
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0, var(--accent) var(--p), var(--track) var(--p), var(--track) 100%);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 2px 5px rgba(139, 52, 31, 0.24);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.1); }
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgba(176, 70, 46, 0.17), 0 2px 5px rgba(139, 52, 31, 0.24);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 2px 5px rgba(139, 52, 31, 0.24);
+}
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px rgba(176, 70, 46, 0.17), 0 2px 5px rgba(139, 52, 31, 0.24);
+}
+
+.presets { margin-top: 15px; }
+
+.presets-title {
+  margin-bottom: 7px;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
+
+.chips { display: flex; gap: 7px; }
+
+.chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chip:hover {
+  border-color: #d6b9a8;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.chip:active { transform: translateY(1px); }
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--cream);
+  box-shadow: 0 4px 10px rgba(176, 70, 46, 0.2);
+}
+
+.generate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 17px;
+  padding: 15px 16px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--cream);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(176, 70, 46, 0.19);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.generate svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.18s ease; }
+.generate:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 13px 24px rgba(176, 70, 46, 0.24); }
+.generate:hover svg { transform: translateX(3px); }
+.generate:active { transform: translateY(0); box-shadow: 0 7px 15px rgba(176, 70, 46, 0.18); }
+
+.recipe-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--ink-soft);
+  font-size: 10.2px;
+  line-height: 1.8;
+}
+
+.recipe-foot > div:first-child {
+  margin-top: 8px;
+  border-top: 1px solid var(--rule);
+  padding-top: 11px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(255, 252, 245, 0.75);
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.recipe-foot .soft { color: var(--muted); }
+
+/* ---------- 诗稿卡 ---------- */
+.paper {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 0;
+  overflow: hidden;
+}
+
+.paper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 2px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.paper-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.paper-heading h2 {
+  margin: 0;
+  font-family: var(--title);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.count-badge.has-poems {
+  border-color: #efd8ca;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.action-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+.action-btn:hover:not(:disabled) {
+  border-color: #cdbfa9;
+  background: #fbf5e8;
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.action-btn:active:not(:disabled) { transform: translateY(0); }
+.action-btn:disabled { opacity: 0.43; cursor: not-allowed; }
+.action-btn.copied { border-color: #b9cec1; background: var(--moss-soft); color: var(--moss-dark); }
+#copyBtn { min-width: 97px; }
+
+.paper-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 19px 16px 16px 8px;
+  margin-right: -10px;
+  scrollbar-width: thin;
+  scrollbar-color: #d8cbbb transparent;
+}
+
+.paper-scroll:focus { outline: none; }
+.paper-scroll:focus-visible { outline: 2px solid rgba(176, 70, 46, 0.35); outline-offset: -4px; border-radius: 8px; }
+.paper-scroll::-webkit-scrollbar { width: 8px; }
+.paper-scroll::-webkit-scrollbar-track { background: transparent; }
+.paper-scroll::-webkit-scrollbar-thumb { border-radius: 99px; background: #d8cbbb; border: 2px solid #fffaf0; }
+
+.paper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  flex: 0 0 auto;
+  padding: 11px 2px 13px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 10.3px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-foot span:last-child { color: var(--ink-soft); }
+
+/* ---------- 空稿页 ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 350px;
+  padding: 8px 10px 25px;
+  text-align: center;
+}
+
+.empty-art {
+  position: relative;
+  width: 330px;
+  height: 160px;
+  margin-bottom: 4px;
+  flex: 0 0 auto;
+  user-select: none;
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
+  border: 1px solid #d4bea4;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fffef9, #f8f0e2 75%);
+  box-shadow: inset 0 0 0 7px rgba(255, 255, 255, 0.42), 0 5px 15px rgba(88, 65, 35, 0.05);
+}
+
+.orbit::before {
+  content: "";
+  position: absolute;
+  inset: -21px;
+  border: 1px dashed rgba(170, 147, 120, 0.38);
+  border-radius: 50%;
+}
+
+.orbit::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(190, 168, 139, 0.36);
+  border-radius: 50%;
+}
+
+.orbit-text {
+  position: relative;
+  z-index: 1;
+  color: var(--accent);
+  font-family: var(--title);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+}
+
+.empty-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.empty-dot.one { left: 50%; top: 50%; margin: -62px 0 0 31px; box-shadow: 0 0 0 3px rgba(176, 70, 46, 0.1); }
+.empty-dot.two { left: 50%; top: 50%; margin: 43px 0 0 -44px; background: var(--moss); box-shadow: 0 0 0 3px rgba(53, 87, 75, 0.1); }
+
+.tag {
+  position: absolute;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 251, 241, 0.9);
+  color: var(--ink-soft);
+  font-family: var(--body);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(80, 60, 35, 0.05);
+}
+
+.tag.a { left: 22px; top: 24px; transform: rotate(-9deg); }
+.tag.b { right: 16px; top: 8px; transform: rotate(7deg); }
+.tag.c { left: 36px; bottom: 4px; transform: rotate(5deg); }
+.tag.d { right: 22px; bottom: 14px; transform: rotate(-6deg); }
+
+.empty h3 {
+  margin: 12px 0 7px;
+  font-family: var(--title);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.95;
+}
+
+/* ---------- 诗稿 ---------- */
+.poem {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 7px 2px 2px;
+  animation: ink-in 0.32s ease both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.poem-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+
+.poem-no {
+  color: var(--accent);
+  font-family: var(--number);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.poem-slash { color: #bdb09e; font-weight: 400; }
+.poem-tone { color: var(--ink-soft); }
+
+.poem-title {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-family: var(--title);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.stanza { margin: 0 0 15px; }
+.stanza:last-child { margin-bottom: 0; }
+
+.poem-line {
+  display: block;
+  color: #263c35;
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.96;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+}
+
+.poem-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  height: 16px;
+  margin: 25px auto 19px;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.poem:last-child { padding-bottom: 12px; }
+
+@keyframes ink-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 提示 ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  max-width: min(88vw, 520px);
+  padding: 11px 17px;
+  border: 1px solid rgba(255, 247, 230, 0.13);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(31, 45, 42, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { background: var(--accent-dark); }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 30;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 12px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus { top: 12px; }
+
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+noscript .nosc {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .page { max-width: 740px; padding: 22px 18px 24px; }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+  .recipe { overflow: visible; }
+  .recipe-foot { margin-top: 4px; }
+  .paper { min-height: 540px; padding: 19px 20px 0; }
+  .paper-scroll { min-height: 380px; max-height: 62vh; flex: 0 1 auto; }
+  .empty { min-height: 380px; }
+}
+
+@media (max-width: 560px) {
+  .page { padding: 18px 14px 20px; }
+  .topbar { flex-wrap: wrap; gap: 9px 12px; margin-bottom: 15px; }
+  .brand { gap: 10px; }
+  .brand-mark { width: 43px; height: 43px; border-radius: 12px; font-size: 29px; }
+  .brand h1 { font-size: 28px; }
+  .brand-sub { font-size: 9.5px; letter-spacing: 0.07em; }
+  .offline-pill { margin-top: 0; padding: 7px 10px; font-size: 10px; }
+  .recipe { padding: 20px 18px 15px; }
+  .recipe h2 { font-size: 26px; }
+  .paper { padding: 17px 15px 0; border-radius: 18px; min-height: 520px; }
+  .paper-head { padding-bottom: 12px; }
+  .paper-heading h2 { font-size: 24px; }
+  .paper-heading { gap: 8px; }
+  .actions { width: 100%; }
+  .action-btn { flex: 1 1 0; height: 36px; }
+  .paper-scroll { padding: 17px 8px 14px 4px; margin-right: -4px; }
+  .paper-foot { font-size: 9.7px; padding: 10px 1px 12px; }
+  .poem-title { font-size: 22px; }
+  .poem-line { font-size: 17px; }
+  .empty { min-height: 340px; padding-bottom: 18px; }
+  .empty-art { transform: scale(0.9); transform-origin: center; margin-bottom: -2px; }
+  .empty h3 { font-size: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#paperScroll">跳到诗稿</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">浮</div>
+        <div>
+          <h1>浮辞</h1>
+          <div class="brand-sub">网页轻量版 · FUSHI VERSE LAB</div>
+        </div>
+      </div>
+      <div class="offline-pill"><span class="dot" aria-hidden="true"></span>纯离线 · 零模型 · 不联网</div>
+    </header>
+
+    <main class="workspace">
+      <section class="card recipe" aria-labelledby="recipeTitle">
+        <div class="section-kicker">造诗配方</div>
+        <h2 id="recipeTitle">三枚旋钮，批量造诗</h2>
+        <p class="recipe-lede">词藻管够，逻辑不包。</p>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-name" for="count">生成数量</label>
+            <div class="slider-value"><output id="countOut" for="count">12</output><span class="unit">首</span></div>
+          </div>
+          <input id="count" type="range" min="1" max="36" step="1" value="12" aria-describedby="countHint">
+          <div class="slider-hint" id="countHint">一次最多 36 首，网页版也能一口气写完。</div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-name" for="line">平均单句长度</label>
+            <div class="slider-value"><output id="lineOut" for="line">10</output><span class="unit">字</span></div>
+          </div>
+          <input id="line" type="range" min="4" max="24" step="1" value="10" aria-describedby="lineHint">
+          <div class="slider-hint" id="lineHint">每行平均字数；只算汉字，不算标点。</div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label class="slider-name" for="poem">平均每首诗的字数</label>
+            <div class="slider-value"><output id="poemOut" for="poem">96</output><span class="unit">字</span></div>
+          </div>
+          <input id="poem" type="range" min="24" max="240" step="1" value="96" aria-describedby="poemHint">
+          <div class="slider-hint" id="poemHint">正文总字数；不含标题、序号与标点。</div>
+        </div>
+
+        <div class="presets" role="group" aria-label="快捷配方">
+          <div class="presets-title">快捷配方</div>
+          <div class="chips">
+            <button class="chip" type="button" data-preset="tipsy" aria-pressed="false" title="6 首 · 平均 8 字/行 · 56 字/首">微醺</button>
+            <button class="chip" type="button" data-preset="addictive" aria-pressed="false" title="18 首 · 平均 11 字/行 · 110 字/首">成瘾</button>
+            <button class="chip" type="button" data-preset="wild" aria-pressed="false" title="30 首 · 平均 14 字/行 · 180 字/首">失控</button>
+          </div>
+        </div>
+
+        <button id="generateBtn" class="generate" type="button">
+          <span>开始造诗</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m0 0-4.5-4.5M16 10l-4.5 4.5"/></svg>
+        </button>
+
+        <div class="recipe-foot">
+          <div>计数只算汉字，不含标题与标点。</div>
+          <div><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 开写 · 纯离线</div>
+        </div>
+      </section>
+
+      <section class="card paper" aria-labelledby="paperTitle">
+        <div class="paper-head">
+          <div class="paper-heading">
+            <h2 id="paperTitle">诗稿</h2>
+            <span class="count-badge" id="batchBadge">等待落笔</span>
+          </div>
+          <div class="actions">
+            <button id="copyBtn" class="action-btn" type="button" disabled aria-label="复制全部诗稿" title="把所有诗稿连同标题、序号和标点复制到剪贴板">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="9.5" height="9.5" rx="2"/><path d="M4 12.5V5.8A2.3 2.3 0 0 1 6.3 3.5h6.7"/></svg>
+              <span id="copyLabel">复制全部</span>
+            </button>
+            <button id="downloadBtn" class="action-btn" type="button" disabled aria-label="导出诗稿为 TXT 文件" title="保存为 UTF-8 with BOM 的 TXT 文件，Windows 记事本可直接打开">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v9.2m0 0 3.3-3.3M10 11.7 6.7 8.4M3.5 15.8h13"/></svg>
+              <span>导出 TXT</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="paper-scroll" id="paperScroll" tabindex="0" aria-label="诗稿区域，可滚动">
+          <div class="empty" id="emptyState">
+            <div class="empty-art" aria-hidden="true">
+              <span class="tag a">月亮</span>
+              <span class="tag b">邮差</span>
+              <span class="tag c">修辞</span>
+              <span class="tag d">明信片</span>
+              <span class="empty-dot one"></span>
+              <span class="empty-dot two"></span>
+              <div class="orbit"><span class="orbit-text">待落笔</span></div>
+            </div>
+            <h3>这一页还空着</h3>
+            <p>调好左边的配方，点一下「开始造诗」。<br>不用联网，词藻都在这一个文件里。</p>
+          </div>
+          <div id="poems" hidden></div>
+        </div>
+
+        <div class="paper-foot">
+          <span id="statLeft">配方：12 首 · 平均 10 字/行 · 96 字/首</span>
+          <span id="statRight">本地引擎就绪</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><div class="nosc">这个页面需要 JavaScript 才能现场造诗。<br>请在现代浏览器中启用 JavaScript，再次打开这份 HTML 文件。</div></noscript>
+
+  <script>window.FUCI_DATA = {"words":{"N":["月亮","落日","黄昏","黎明","潮汐","鲸落","灯塔","群岛","玫瑰","鸢尾","茉莉","银杏","蝴蝶","乌鸦","麋鹿","水母","萤火","琥珀","绸缎","瓷器","风铃","铜镜","钟楼","月台","车站","教堂","云层","屋顶","窗台","走廊","楼梯","沙滩","海岸","岛屿","山谷","高原","河流","火焰","雪地","雨伞","围巾","镜子","相框","吊灯","台灯","窗帘","地毯","闹钟","火柴","蜡烛","酒杯","茶杯","汤匙","钥匙","门锁","抽屉","车票","日历","报纸","照片","字典","诗集","小说","句号","逗号","问号","潮水","雾气","云朵","星星","太阳","银河","星群","流星","极光","薄雾","霜花","初雪","春雨","秋水","晚霞","晨光","暮色","夜色","月光","星空","海浪","帆船","船票","信纸","信封","邮票","铅笔","墨水","书架","白纸","书签","旧书","长椅","秋千","风车","喷泉","广场","街角","巷口","旧街","桥梁","河岸","码头","渡口","火车","铁轨","站牌","花园","果园","麦田","稻田","森林","松林","苔藓","藤蔓","花瓣","花束","种子","树影","落叶","枯枝","海水","浪花","礁石","贝壳","珍珠","水晶","玻璃","碎片","尘埃","灰烬","烟雾","蒸汽","火花","光斑","影子","倒影","回声","废墟","遗迹","迷宫","裂缝","缝隙","边界","尽头","出口","入口","钟声","琴声","歌声","雨声","风声","蝉鸣","鸟鸣","呼吸","心跳","指纹","睫毛","瞳孔","头发","手掌","肩膀","裙摆","衣角","纽扣","口袋","鞋带","邮筒","信箱","邮戳","风帆","晨雾","月影","灯影","图书馆","天文台","博物馆","理发店","洗衣房","便利店","加油站","候诊室","电话亭","游泳池","电影院","美术馆","照相馆","面包房","咖啡馆","杂货铺","旧书店","唱片店","报刊亭","火车站","地铁站","公交站","八音盒","万花筒","望远镜","显微镜","指南针","留声机","唱片机","放映机","收音机","显像管","红绿灯","明信片","水晶球","玻璃杯","高脚杯","咖啡杯","保温杯","方便面","摩天轮","过山车","碰碰车","马戏团","游乐场","植物园","动物园","水族馆","海洋馆","天文馆","展览馆","体育馆","音乐厅","歌剧院","小酒馆","面包店","杂货店","五金店","裁缝铺","修表铺","白衬衫","羊毛袜","帆布鞋","百叶窗","落地窗","保险丝","温度计","量角器","橡皮擦","铅笔盒","笔记本","日记本","通讯录","电话卡","会员卡","公交卡","火车票","飞机票","登机牌","行李牌","热气球","纸飞机","风筝线","漂流瓶","许愿池","银杏叶","梧桐叶","山楂树","山茶花","栀子花","风信子","薰衣草","蒲公英","向日葵","野蔷薇","蓝莓酱","蜂蜜水","柠檬片","薄荷糖","棉花糖","跳跳糖","爆米花","可乐瓶","糖果纸","玻璃糖","旧皮箱","行李箱","帆布包","双肩包","手提箱","铅笔刀","橡皮筋","手电筒","放大镜","沙漏","许愿瓶","纸鹤","纸船","风油精","花露水","指甲刀","晾衣绳","白瓷碗","木汤匙","红舞鞋","旧地图","铜钥匙","铁皮盒","玻璃罐","蜂蜜罐","纸箱子","空花瓶","红气球","纸月亮","玻璃海","薄荷绿","鹅黄色","月光白","落日橘","海盐味","旧木桌","藤摇椅","竹凉席","白窗帘","木楼梯","绿邮筒","电话线","旧挂钟","铜铃铛","银汤匙","蓝印花","麻布衣","手工皂","松果","橡果","铃兰","睡莲","芦苇","雏菊","海棠","枫叶","丁香","雪松","旋转木马","旋转楼梯","玻璃温室","秘密花园","空中花园","地下通道","时光胶囊","时间胶囊","记忆宫殿","镜中走廊","雨中车站","废墟花园","月亮背面","潮汐旅馆","失眠诊所","深夜电台","午夜电台","绿皮火车","末班地铁","深夜食堂","无人码头","夜间列车","失物招领","玻璃迷宫","月光邮局","黄昏旅馆","候鸟旅馆","落日飞车","云端车站","雨季来信","月亮邮差","失眠电台"],"A":["孤独","忧郁","乡愁","记忆","遗忘","时间","命运","虚无","永恒","沉默","温柔","荒诞","修辞","隐喻","悖论","逻辑","真理","谬误","欲望","幻觉","野心","浪漫","通感","留白","张力","韵脚","平仄","偏旁","部首","注脚","附录","后记","摘要","致谢","能指","所指","怀旧","乡音","初恋","遗憾","悔意","期待","自我","本我","超我","存在","荒原","美学","伦理","符号","语义","句法","词法","音韵","版本","考据","校勘","训诂","阐释","叙事","抒情","节奏","意象","象征","反讽","崇高","优美","滑稽","悲剧","喜剧","史诗","神话","寓言","童话","散文","随笔","评论","序言","导言","绪论","结论","论点","论据","论证","命题","定理","公理","公式","变量","常量","参数","函数","极限","积分","导数","概率","误差","熵增","奇点","弦论","场论","相位","频率","波长","振幅","光谱","磁场","引力","惯性","质量","能量","空间","维度","坐标","向量","矩阵","拓扑","集合","空集","交集","并集","补集","映射","逆否","归纳","演绎","期许","惆怅","释然","执念","修辞学","存在感","多巴胺","内啡肽","血清素","巴别塔","乌托邦","桃花源","理想国","相对论","混沌学","失眠症","拖延症","强迫症","焦虑症","现代性","可能性","必要性","局限性","优越性","荒诞性","抒情性","叙事性","节奏感","距离感","陌生感","宿命感","破碎感","松弛感","分寸感","幽默感","元叙事","语义学","符号学","阐释学","现象学","语言学","语音学","语法学","句法学","词法学","音韵学","版本学","考据学","目录学","文献学","校勘学","训诂学","伦理学","逻辑学","认识论","本体论","方法论","目的论","因果律","矛盾律","排中律","同一律","潜意识","无意识","虚无感","乡愁病","怀旧病","未完成","进行时","过去式","将来时","现在时","完成时","条件句","陈述句","疑问句","祈使句","感叹句","复合句","简单句","转折句","递进句","并列句","意识流","新批评","荒诞派","意象派","互文性","陌生化","接受美学","不确定性","现代主义","浪漫主义","结构主义","解构主义","后现代性","形而上学","存在主义","叙事传统","抒情传统","修辞手法","符号系统","语义网络","宏大叙事","微观叙事","集体记忆","文化记忆","墨菲定律","蝴蝶效应","破窗效应","马太效应","沉没成本","机会成本","延迟满足","精神内耗","情绪价值","信息茧房","认知失调","路径依赖","刻板印象","达克效应","吊桥效应","虚无主义","悲观主义","乐观主义","怀疑主义","经验主义","理性主义","实用主义","审美主义","形式主义","未来主义","象征主义","达达主义","条件反射","虚拟语气","第一人称","第二人称","第三人称","心理距离","审美距离","文学理论","语言哲学","心灵哲学","数理逻辑","概率统计","线性代数","微积分","复变函数","泛函分析","数论","群论","图论","幸存者偏差","巴纳姆效应","旁观者效应","第一性原理","充足理由律","集体无意识","选择困难症","社交恐惧症","奥卡姆剃刀","薛定谔的猫","忒修斯的船","后现代主义","存在主义者","浪漫主义者","结构主义者","解构主义者","形式主义者","未完成时态","正在进行时","过去完成时","将来完成时","信息不对称","测不准原理","普罗米修斯"],"O":["空调","沙发","茶几","拖鞋","牙刷","牙膏","香皂","毛巾","脸盆","水桶","拖把","抹布","围裙","菜刀","砧板","饭盒","水壶","茶壶","碗筷","餐盘","杯子","插座","开关","灯泡","灯管","电池","键盘","鼠标","音箱","机箱","网线","插排","水管","阀门","螺丝","钉子","锤子","扳手","卷尺","胶带","剪刀","针线","拉链","雨衣","雨靴","手套","口罩","帽子","袜子","外套","书包","课本","试卷","作业","直尺","量杯","漏斗","计时器","打火机","钥匙扣","梳子","发夹","眼罩","耳塞","枕头","被单","床单","毛毯","睡衣","靠垫","拖线板","文件夹","登记照","纸条","便签","收据","发票","账单","清单","合同","简历","周报","月报","年报","菜谱","菜单","价目表","号码牌","排队号","取餐码","验证码","条形码","二维码","奖状","锦旗","横幅","标语","广告牌","公告栏","意见箱","投票箱","捐款箱","收纳箱","快递柜","快递单","包装盒","保修卡","服务卡","积分卡","储值卡","优惠券","兑换码","取件码","付款码","乘车码","收款码","行程单","挂号信","包裹","快递","外卖","订单","折扣","赠品","样品","套餐","原价","现价","押金","尾款","首付","月供","利息","手续费","服务费","配送费","打包费","微波炉","洗衣机","电冰箱","电风扇","电视机","热水器","吸尘器","充电器","数据线","鼠标垫","显示器","打印机","复印机","扫描仪","碎纸机","订书机","回形针","档案袋","保鲜膜","保鲜袋","购物袋","垃圾袋","垃圾桶","计算器","订书钉","电饭锅","平底锅","高压锅","电水壶","饮水机","燃气灶","洗碗机","消毒柜","烘干机","电热毯","驱蚊液","血压计","体温计","创可贴","感冒药","退烧药","眼药水","润唇膏","护手霜","洗发水","沐浴露","洗面奶","圆珠笔","荧光笔","修正带","草稿纸","作文本","练习册","作业本","成绩单","请假条","便利贴","冰箱贴","电蚊拍","指甲钳","保温壶","热水壶","电吹风","卷发棒","剃须刀","体重秤","体温枪","口罩夹","眼镜盒","化妆包","通勤卡","停车票","加油票","通行证","居住证","学生证","工作证","身份证","驾驶证","毕业证","荣誉证","会员日","积分制","折扣季","秒杀价","预售价","尾款人","订金单","取货码","打印纸","便利袋","营业厅","服务厅","取款机","收银台","服务台","咨询台","问询处","候车室","检票口","登机口","售票窗","快递点","自提点","退货点","售后点","维修点","回收站","服务器","购物小票","购物清单","快递单号","快递纸箱","外卖订单","外卖餐盒","会议纪要","会议通知","体检报告","荣誉证书","共享单车","售后服务","客户服务","人工客服","智能客服","使用说明","操作手册","用户协议","隐私条款","免责声明","发票抬头","售后电话","客服热线","人工服务","使用条款","隐私政策","服务协议","会员章程","积分规则","满减规则","限时优惠","会员积分","积分商城","取餐号码","排队号码","取件密码","支付密码","开机密码","锁屏密码","桌面图标","收藏夹","搜索记录","浏览记录","聊天记录","未读消息","已读回执","电子发票","标准答案","正确答案","参考答案","出厂设置","默认设置","隐藏菜单","失效日期","生产日期","保质期限","天气预报","夜间模式","静音模式","飞行模式","客服电话","维修基金","押金条","收货地址","账单地址","配送范围","配送时间","预计送达","签收凭证","电子合同","纸质合同","补充协议","续约合同","离职证明","在职证明","收入证明","存款证明","资产证明","征信报告","体检项目","挂号号码","就诊卡","医保卡","社保卡","公积金","工资条","年终奖","绩效表","考核表","排班表","考勤表","报销单","审批单","申请表","登记表","报修单","送货单","退货单","换货单","自动售货机","最终解释权","最佳赏味期","营养成分表","客户满意度","用户满意度","人工服务台","售后服务点","快递取件码","电子保修卡","无理由退货","七天无理由","仅退款","先用后付","自动扣款日","预约取件码","电子登机牌","纸质登机牌","临时停车位","共享充电宝"],"M":["破碎的","潮湿的","沉默的","蔚蓝的","生锈的","透明的","荒凉的","辽阔的","迟疑的","滚烫的","冰凉的","盛大的","虚构的","融化的","发霉的","失重的","弯曲的","猩红的","苍白的","陡峭的","漫长的","迷路的","失眠的","折叠的","悬空的","柔软的","荒谬的","危险的","过期的","隔夜的","潦草的","认真的","温柔的","暴躁的","忧郁的","安静的","喧嚣的","空旷的","拥挤的","模糊的","清晰的","明亮的","昏暗的","滚圆的","锋利的","迟钝的","崭新的","陈旧的","褪色的","生涩的","熟练的","可疑的","无辜的","倔强的","脆弱的","坚硬的","湿润的","干燥的","轻盈的","沉重的","沸腾的","冷却的","倒流的","逆行的","逃亡的","迷途的","微醺的","清醒的","梦游的","迟到的","早退的","缺席的","冗长的","简洁的","押韵的","跑调的","破损的","完整的","多余的","临时的","永久的","二手的","折价的","过季的","限量的","匿名的","无名的","署名的","借来的","捡来的","遗漏的","走失的","误点的","晚点的","停运的","取消的","延误的","中转的","待定的","待续的","已读的","未读的","未寄的","待寄的","带刺的","会飞的","会笑的","偷笑的","发光的","漏电的","带电的","上锁的","开着的","关着的","冒烟的","起雾的","结冰的","发芽的","开花的","结果的","枯萎的","飘落的","蒸发的","下雨的","下雪的","起风的","打雷的","涨潮的","退潮的","闪烁的","歌唱的","低语的","欢呼的","鼓掌的","落泪的","微笑的","叹息的","打盹的","饿着的","礼貌的","冒昧的","体面的","潦倒的","合法的","非法的","正式的","非正式的","被折叠的","被打湿的","被遗忘的","被误读的","被转载的","被拔掉的","被退回的","被寄丢的","被取消的","被删除的","被调换的","被冷藏的","被加热的","被重写的","被续写的","被撕碎的","被缝补的","被篡改的","被没收的","被抵押的","被典当的","被租出的","被借走的","被偷走的","被忽略的","被置顶的","被下架的","被退款的","被签收的","被刷新的","被清空的","被恢复的","被暂停的","被续费的","被涂改的","被圈出的","被加粗的","被下划的","被翻译的","被押韵的","被打印的","被扫描的","被装订的","被邮寄的","被错过的","被重复的","被省略的","被定价的","被包装的","被解冻的","被泡软的","被风干的","被晒伤的","被淋湿的","被踩脏的","被写错的","被读错的","被听错的","被想多的","被看穿的","被误会的","被记住的","被忘记的","被想起的","被提起的","被放下的","被留下的","被送走的","被收回的","被重发的","被回复的","被引用的","被批注的","被高亮的","被排序的","被编号的","被归档的","被合并的","被拆开的","被拼好的","被洗过的","被晾干的","被熨平的","被叠齐的","被摆正的","被挪动的","被复制的","被粘贴的","被撤回的","被保存的","被提交的","被批准的","被驳回的","下落不明的","不合时宜的","合乎时宜的","名不副实的","显而易见的","不可名状的","无可救药的","无家可归的","半途而废的","摇摇欲坠的","恰到好处的","依然故我的","无动于衷的","后知后觉的","明知故犯的","言不由衷的","词不达意的","答非所问的","文不对题的","不合逻辑的","符合逻辑的","仅供参考的","后果自负的","正在加载的","即将过期的","尚未命名的","面带微笑的","一本正经的","漫不经心的","处变不惊的","不动声色的","若有所思的","若无其事的","郑重其事的","不知不觉的","不慌不忙的","不紧不慢的","不声不响的","不请自来的","不翼而飞的","不辞而别的","自言自语的","自导自演的","自娱自乐的","各怀心事的","各执一词的","不了了之的","敷衍了事的","慢条斯理的","不知所云的","如期而至的","姗姗来迟的","卷土重来的","销声匿迹的","不约而同的","不谋而合的","被雨水打湿的","被晚风遗忘的","被月光误伤的","被失眠耽误的","被邮差退回的","被按下暂停的","被反复修改的","被临时取消的","被扫进角落的","被折叠三次的","被译成方言的","被调成静音的","被切成两半的","被放进冰箱的","被写进附录的","被编入索引的","被标上星号的","被读成噪音的","被当作答案的","被泡进茶里的","被晾在阳台的","被塞进口袋的","被留在原地的","被写进合同的","被算进预算的","被计入折旧的","被归为异常的","被移出群聊的","被设为置顶的","被收藏起来的","被命名为月亮的","被误认为黄昏的","被翻译成沉默的","被折成一封信的","被记在页边的","被写进目录的"],"V":["打翻","缝补","遗忘","点燃","抵押","拆解","混淆","豢养","梦见","吞咽","邮寄","错过","借用","翻译","测量","怀念","误解","摇晃","坠入","漂浮","燃烧","熄灭","折叠","穿过","等待","占据","饲养","捕捞","修剪","誊写","装订","腌制","放逐","保佑","怀疑","计算","推迟","修改","抄写","典当","租借","破译","杜撰","校对","排练","修补","打捞","吹散","折射","复述","擦亮","吞没","替换","清算","原谅","反抗","歌颂","反对","赞美","学习","研究","讨论","分析","总结","表扬","批评","通知","提醒","拒绝","接受","取消","预约","报名","打卡","转发","点赞","撤回","下线","重启","升级","备份","加载","卸载","登录","注销","加密","解码","存档","复制","粘贴","审核","签收","退款","发货","续费","停用","启用","删除","保存","提交","确认","驳回","逾期","排队","加班","开会","出差","报销","打印","复印","扫描","归档","盖章","登记","填表","验票","检票","候车","换乘","迷路","迟到","早退","请假","旷工","打烊","开门","关灯","锁门","晾晒","搓洗","刷碗","煮面","泡茶","斟酒","切菜","放盐","加糖","解冻","加热","冷藏","打包","寄出","退回","改签","退票","预订","抢购","拼单","下滑","上浮","下沉","上升","消失","出现","复现","重现","回响","回眸","转身","低头","抬头","叹气","发呆","走神","做梦","失眠","醒来","睡去","起床","散步","遛弯","驻足","迷醉","苏醒","愈合","裂开","发芽","开花","枯萎","飘落","融化","蒸发","下雨","下雪","刮风","打雷","涨潮","退潮","涨落","闪烁","歌唱","低语","欢呼","鼓掌","落泪","微笑","叹息","打盹","打喷嚏","打哈欠","走开","靠近","路过","抵达","离开","返回","徘徊","倒退","前进","走丢","走散","重逢","告别","挥手","点头","摇头","眨眼","拥抱","松手","牵手","回头","破裂","复活","投降","起义","罢工","上岗","下岗","轮岗","站岗","放哨","巡逻","搜寻","检索","定位","导航","偏航","迫降","起飞","降落","中转","候补","补票","占座","让座","插队","排号","叫号","取号","刷新","置顶","高亮","批注","引用","重发","收藏","关注","取关","回复","私信","群发","接龙","拼团","砍价","领券","凑单","核销","学会了","忘记了","打算去","忍不住","差一点","不得不","来不及","想不起","记不清","说不定","看起来","听起来","构成了","变成了","算不算","能不能","要不要","会不会","还在等","刚学会","又忘了","没收了","偷走了","借走了","签收了","退回了","寄错了","写完了","撕碎了","折好了","晾干了","煮糊了","泡开了","迟到了","早退了","请假了","下班了","打烊了","过期了","下架了","上架了","缺货了","到货了","售罄了","断货了","补货了","中奖了","免单了","包邮了","涨价了","降价了","打折了","续杯了","格式化","重命名","清缓存","设密码","关评论","改备注","删好友","加关注","取关了","回复了","发错了","入梦了","出走了","逃跑了","睡着了","饿醒了","笑醒了","哭醒了","没电了","没信号","没流量","没保存","没赶上","没睡醒","没想好","没带伞","没零钱","没意思","不知道","不明白","不理解","不同意","不喜欢","不记得","不承认","不解释","不回头","不算数","不作数","不成立","对不上","合不来","说不清","道不明","讲不通","想不通","看不开","无济于事","不知所措","得寸进尺","偃旗息鼓","销声匿迹","若无其事","郑重其事","不知不觉","恰到好处","适得其反","自圆其说","半途而废","各奔东西","面面相觑","不欢而散","重整旗鼓","拐弯抹角","仅供参考","后果自负","正在加载","即将过期","不约而同","不谋而合","不翼而飞","不辞而别","不请自来","不攻自破","自说自话","自言自语","自导自演","自暴自弃","自娱自乐","自得其乐","各取所需","各司其职","各怀心事","各执一词","各得其所","不了了之","草草了事","敷衍了事","郑重声明","严正声明","紧急通知","温馨提示","友情提示","风险提示","自动续费","自动回复","自动保存","手动重启","重新启动","重新安装","恢复出厂","清空缓存","退出登录","重新登录","联系客服","提交申请","等待审核","审核通过","即将到期","停止服务","暂停营业","正常营业","正在维修","暂停使用","请勿靠近","小心台阶","注意安全","保持安静","禁止吸烟","禁止入内","禁止拍照","敬请期待","谢谢惠顾","欢迎光临","请多包涵","有何贵干","不吝赐教","失陪一下","借过一下","打扰一下","稍等片刻","马上回来","下次再说","改天再聊","一路顺风","后会有期","不见不散","好久不见","别来无恙","一言为定","说走就走","想来就来","想走就走","原地待命","随时待命","正在缓冲","正在派送","正在通话","无法接通","信号不好","查无此人","暂停服务","停止派送","同意退款","拒绝退款","延迟发货","立即发货","确认收货","申请售后","撤销申请","重新审核","加急处理","优先处理","排队处理","自动跳过","随机抽查","不予受理","酌情处理","另行通知","下不为例","就此打住","到此为止","告一段落","顺其自然","听天由命","随遇而安","无所事事","无动于衷","后知后觉","明知故犯","言不由衷","词不达意","答非所问","文不对题","不合逻辑","不慌不忙","不紧不慢","不声不响","不闻不问","不痛不痒","不清不楚","不明不白","不三不四","不伦不类","不上不下","不进不退","不冷不热","不咸不淡","不蔓不枝","不屈不挠","不依不饶","没完没了","没头没尾","没大没小","没着没落","有始无终","有口无心","有气无力","有惊无险","有声有色","有条不紊","岂有此理","谈何容易","何必当初","何乐不为","何足挂齿","不足为奇","不以为然","不以为意","无所适从","无所不能","无所不在","闻风而动","闻讯赶来","不期而遇","如约而至","姗姗来迟","卷土重来","说时迟那时快","想得美","说得对","行得通","来得及","用得着","用不着"],"P":["邮差","水手","海盗","船长","牧民","猎人","渔夫","樵夫","园丁","花匠","木匠","铁匠","画师","琴师","乐手","歌手","舞者","演员","导演","编剧","诗人","读者","作者","译者","编辑","主编","会计","律师","医生","病人","护士","药师","少年","少女","青年","老人","孩子","母亲","父亲","旅人","过客","归人","游客","顾客","店主","摊主","房客","房东","邻居","同事","同学","老师","学生","校长","班长","组长","队长","队员","成员","嘉宾","主持","评委","选手","冠军","亚军","季军","裁判","教练","保安","前台","保洁","阿姨","大叔","小哥","师傅","徒弟","老板","伙计","掌柜","小二","媒人","红娘","月老","丘比特","天使","魔鬼","神仙","妖怪","精灵","幽灵","骑士","王子","公主","国王","王后","巫师","女巫","先知","祭司","校对员","打字员","售货员","收银员","列车长","驾驶员","潜水员","宇航员","邮递员","快递员","外卖员","服务员","管理员","理发师","修表匠","面包师","清洁工","小时工","钟点工","守夜人","稻草人","梦中人","局外人","陌生人","有缘人","远行者","失眠者","旁观者","盗梦者","解梦人","哲学家","数学家","化学家","无人机","机器人","仿生人","外星人","木头人","植物人","雪人","替身","临时工","实习生","志愿者","候选人","代理人","快递哥","外卖哥","看门人","守门人","摆渡人","护林员","消防员","救生员","饲养员","驯兽师","魔术师","作曲家","作词家","演奏家","指挥家","修辞学家","语言学家","天文学家","考古学家","历史学家","人类学家","气象学家","物理学家","生物学家","心理学家","经济学家","社会学家","产品经理","项目经理","客服人员","售后专员","审核专员","快递小哥","外卖小哥","夜班司机","公交司机","卡车司机","替身演员","群众演员","电台主播","新闻主播","气象播报员","值班经理","大堂经理","部门主管","销售总监","财务主管","会计主管","首席编辑","特约记者","现场记者","通讯员","记录员","速记员","情报员","联络员","接线员","话务员","业务员","采购员","推销员","营业员","引导员","检票员","图书馆管理员","钢琴调音师","图书管理员","天气预报员","深夜电台主播","出租车司机","公交驾驶员","卡车驾驶员","列车驾驶员","无人机驾驶员","高级工程师","首席科学家","心理咨询师","营养管理师","整形咨询师","婚庆策划师","旅游体验师","酒店试睡员","超市收银员","地铁安检员","小区保安员","垃圾分类员","街道网格员","社区志愿者"],"Q":["一枚","一盏","一场","一封","一罐","一勺","一吨","几滴","半截","一方","一捧","一把","一束","一串","一叠","一摞","一堆","一团","一片","一层","一圈","一页","一本","一首","一张","一只","一朵","一棵","一颗","一座","一条","一辆","一架","一艘","一列","一节","一段","一句","一字","一笔","一瞬","一刻","一秒","一分","一天","一年","一世","半盏","半杯","半页","半个","半句","半点","若干","一些","无数","许多","少量","适量","过量","成吨","成堆","成串","一斤","二两","三尺","三寸","五克","十吨","半斤","八两","三两","几两","一丝","一缕","一抹","一汪","一湾","一林","一季","一宿","一昼","一夜","三夜","几夜","万顷","千寻","一寸","一毫","三万个","一整夜","一整个","一星期","一上午","一下午","一晚上","一毫升","一公升","一光年","一世纪","一千年","一百年","一百克","一千克","一公斤","一万年","三百年","五百年","一万个","一千个","一百个","三两句","七八页","三五群","几十页","几百封","三两声","一二滴","半公斤","半世纪","大半生","小半生","一辈子","一盘司","一茶匙","一汤匙","一满杯","一满碗","半辈子","大多数","不少些","好些个","若干滴","几万颗","无数颗","数不清","说不尽","道不完","装不下","拎不动","数不完","量不准","数以万计","不计其数","零点五克","零点一克","三又一半","四分之三","十分之一","百分之百","成百上千","成千上万","不可计数","多如牛毛","汗牛充栋","车载斗量","一星半点","一点一滴","一针一线","一草一木","一山一水","一生一世","一言一行","一心一意","三心二意","五湖四海"],"D":["与此同时","在此之前","从此以后","在那以后","许多年以后","许多年以前","多年以后","多年以前","此时此刻","那天晚上","那天下午","那个冬天","那个黄昏","某个清晨","某个深夜","午夜时分","凌晨三点","年初月末","去年冬天","今年春天","明天傍晚","下个星期","很久以前","很久以后","很久很久以前","很久很久以后","据不可靠消息","据天气预报说","据说明书介绍","众所周知","毫无疑问","换句话说","由此可见","严格来说","一般来说","具体来说","除此之外","不仅如此","综上所述","总而言之","简而言之","坦率地说","老实说","不瞒你说","据说","相传","凌晨两点半","傍晚六点半","星期一下午","去年夏天","今年秋天","明年春天","昨天晚上","今天早上","明天凌晨","上个世纪","下个世纪","二十一世纪","公元以前","末日之后","世界尽头","梦境边缘","在凌晨三点","在黄昏六点","在午夜十二点","在星期二的下午","在月亮背面","在月亮的背面","在时间的褶皱里","在词语的废墟上","在失眠的旅馆里","在句号的另一边","在购物小票背面","在候诊室的长椅上","在天气预报背面","在信号消失的地方","在没有信号的夜里","在地图的折痕里","在梦的第三层","在镜子的背面","在糖罐的底部","在自动回复里","在会员积分里","在冰箱的冷藏室","在方便面的热气里","在晚风经过的地方","在眼泪蒸发之前","在冬天正式到来之前","在春天第三次迟到之后","在所有人低头的时候","在无人认领的包裹里","在尚未寄出的信里","当月亮第三次升起","当潮水退到句号里","当邮差学会敲门","当冰箱开始思考","当说明书长出苔藓","当红灯长出翅膀","当候鸟忘记密码","当玫瑰决定考公","当鲸鱼学会报销","当黄昏开始打折","当海浪被调成静音","当星星开始值夜班","趁月亮还没打烊","趁晚风还没涨价","趁邮局还没下班","趁潮汐还没撤回","趁春天还没发货","趁梦还没醒","等晚风翻到下一页","等末班车开进梦里","等雨停在没有人的站台","等一碗面泡开乡愁","等一颗糖慢慢融化","直到邮差第三次敲门","直到冰箱里的月亮解冻","直到所有逗号都学会呼吸","直到最后一盏路灯熄灭","直到海把秘密还给我","慢条斯理地","一本正经地","若无其事地","不知不觉地","后知后觉地","不慌不忙地","不紧不慢地","不声不响地","一反常态地","鬼使神差地","阴差阳错地","顺理成章地","出乎意料地","不出所料地","说来也怪","更奇怪的是","更离谱的是","不幸的是","幸运的是","可惜的是","要命的是","好笑的是","奇怪的是","难以置信的是"]},"shared":["{N}，{N}","{N}、{N}","{N}与{N}","{N}啊","{M}","{Q}{N}","{Q}{A}","{Q}{O}","{M}{N}","{M}{A}","{M}{O}","{V}{Q}{N}","{N}{V}了","{A}{V}了","{N}是{M}{N}","{A}是{M}{N}","{N}像{M}{N}","{P}{V}{N}","{N}{V}着{Q}{N}","{N}的{M}{N}","{M}{N}，{M}{N}","{N}，{N}，还有{Q}{N}","{N}，或者{Q}{N}","{N}，以及{Q}{N}","{N}还在{V}","{N}已经{V}了","{N}还没有{V}","{N}学会了{V}","{N}忘了{V}","{N}正在{V}","{N}也会{V}","{P}在等{N}","{D}","{D}，{N}还在{V}","{D}，{M}{N}正在{V}","{D}，{P}把{N}{V}了","{D}，{Q}{N}学会了{V}","{D}，{N}还没有{V}","{D}，{N}决定{V}{Q}{N}","{N}的{A}","{A}的{N}","{N}，{A}，以及{Q}{N}","{N}、{A}与{Q}{N}","{A}在{M}{N}里{V}","{N}把{A}{V}了","{V}着{Q}{N}的{A}","{N}，{N}，{N}","{Q}{N}，{Q}{A}","{N}比{Q}{N}还{V}","{N}在{M}{N}里，{V}着{Q}{N}","{P}把{Q}{N}{V}成{M}{N}","{D}，{P}把{Q}{N}{V}成{M}{N}","{D}，{Q}{N}被{P}装进{M}{N}里","{N}、{N}、{Q}{N}和{M}{N}，同时{V}了","{N}，{N}，{Q}{N}，以及{M}{N}","{D}，{N}和{N}交换了{Q}{A}","{N}把{Q}{N}还给{D}","{D}，{P}把{N}和{Q}{N}一起{V}了"],"own":{"lyric":["{N}在{M}{N}里{V}","{N}从{M}{N}里{V}","{N}被{Q}{N}{V}了","{N}把{Q}{N}{V}成{M}{N}","{N}像{M}{N}一样{V}","{N}的{M}{N}，在等{Q}{N}","{V}掉{Q}{N}，再{V}掉{Q}{N}","{Q}{N}，{Q}{N}，都是{M}{N}","{N}是{M}{N}的遗物","{N}，是{M}{N}最后的{N}","{D}，{N}{V}着{M}{N}","{D}，{Q}{N}落在{M}{N}上","{N}落在{M}{N}上，变成{M}{N}","{N}把{M}{N}别在衣襟上","{Q}{N}的倒影，比{M}{N}还{V}","{N}，{M}{N}，和一场{M}{A}","{N}在{M}{N}里，等一场{M}{N}","{N}的{A}，被{Q}{N}{V}了","{N}学会了{V}，却忘了怎么{V}","{N}睡在{M}{N}里，梦见{Q}{N}","{Q}{N}落在{M}{N}上，没有{V}","{M}{N}在{M}{N}里，慢慢{V}成{A}","{D}，{N}把{Q}{N}轻轻放进{M}{N}","{N}用{Q}{N}，换回一场{M}{N}"],"treatise":["所谓{M}{N}，不过是{M}{N}","所谓{N}，即{Q}{N}的{A}","{N}不是{N}，而是{M}{N}","{N}之所以{V}，是因为它{Q}{N}","{A}的本质，是{M}{N}的{A}","从{A}到{A}，只差{Q}{N}","根据{A}，{N}不过是{Q}{N}","{N}是一种{A}，也是一种{A}","每一个{N}，都是{Q}{N}的{A}","没有{Q}{N}，就没有{M}{N}","{N}并不存在，存在的只是{M}{N}","如果{N}会{V}，那么{N}就会{V}","{N}证明了{A}，{N}反驳了{A}","{P}认为，{N}的{A}有待考证","综上所述，{N}只是{M}{N}","严格来说，{N}不能{V}{Q}{N}","{Q}{N}的{A}，约等于{Q}{N}","换言之，{A}就是{M}{N}","{N}的尽头，是另一个{N}的{A}","在{A}的坐标系里，{N}只是{Q}{N}","与其说{N}，不如说{Q}{N}","论{M}{N}，必须先论{Q}{N}","{Q}{N}，在{A}那里不过是{Q}{N}","如果{A}有重量，{Q}{N}约等于{Q}{N}","{N}的{A}，不能用{Q}{N}来衡量"],"bureaucratic":["关于{M}{N}的{A}，现说明如下","根据《{N}管理条例》，{N}应当{V}","经研究决定，{N}于今日起{V}","{P}负责{V}{Q}{N}，特此通知","请于{M}{N}前，完成{Q}{N}的{V}","如需{V}{Q}{N}，请提前预约","{N}的{A}问题，请咨询{P}","本批次{Q}{N}，有效期至{M}{N}","{Q}{N}已{V}，恕不退换","您的{Q}{N}正在{V}，请耐心等待","{N}已加入豪华套餐，最终解释权归{A}所有","逾期未{V}的{N}，将自动{V}成{M}{N}","{N}的{A}，以实物为准","温馨提示：{N}可能含有少量{A}","本{N}不支持{V}，也不支持{V}","如需退换{N}，请保持{M}{N}完好","{Q}{N}限时{V}，{Q}{N}售完即止","{N}属于{M}{N}，最终以{M}{N}为准","关于{N}的{A}，请以最新通知为准","{P}已签收{Q}{N}，请及时{V}","{N}的配送范围，不包括{M}{N}","{Q}{N}的售后由{A}全权负责","经核实，{N}的{A}与{Q}{N}无关","{N}暂时缺货，预计{M}{N}到货","您预约的{Q}{N}，已自动{V}成{M}{N}"],"absurd":["{P}在{M}{N}里，{V}了{Q}{N}","昨天，{P}和{Q}{N}{V}了","{P}说，他昨天梦见{Q}{N}","{P}决定{V}{Q}{N}，因为{M}{N}","{N}居然{V}了，{P}一点也不惊讶","{P}把{N}{V}进冰箱，第二天它{V}了","{N}学会了{V}，{P}却学会了{V}","{P}问{N}：你为什么不{V}","{N}的保质期，比{Q}{N}还长","{P}在等{Q}{N}，等它{V}成{M}{N}","{P}把{N}借给了{M}{N}","{N}突然开口说话，它说它想{V}","{P}在{M}{N}里，发现{Q}{N}正在{V}","{N}被{P}借走以后，至今没有{V}过","{D}，{P}还在等{Q}{N}","{N}没有{V}，{N}也没有{V}","{P}给{Q}{N}起了个名字，叫{M}{N}","{N}把{P}的{A}，{V}成了{Q}{N}","如果{N}会{V}，{P}就再也不用{V}","{P}梦见{Q}{N}，醒来发现它在{M}{N}里","{N}为什么{V}了{Q}{N}","{N}给{P}发来一条消息：它想{V}了","{Q}{N}正在排队，准备{V}{P}","{D}，{P}决定和{N}一起{V}","{N}教{P}学会了{V}，学费是{Q}{N}","{P}把{Q}{N}寄给了自己，邮费是{M}{N}"]},"titles":{"lyric":["{M}{N}","{N}与{Q}{N}","{M}{N}，或{M}{N}","{N}的{M}{N}","{N}、{N}与{Q}{N}","{Q}{N}的{A}","在{M}{N}里{V}","{N}落在{M}{N}上","{N}的{A}，{N}的{A}","{Q}{N}，以及{M}{N}"],"treatise":["论{M}{N}的{A}","{A}的{A}简史","关于{M}{N}的{A}研究","从{A}到{A}：{M}{N}的{A}","{N}的{A}及其{A}","试论{N}如何{V}{Q}{N}","{M}{N}的{A}考辨","{Q}{N}的{A}，以{N}为例","再论{M}{N}的{A}","{N}为什么是{M}{N}"],"bureaucratic":["关于{M}{N}的说明书","关于{M}{N}的{A}情况说明","{M}{N}使用说明","{M}{N}售后服务细则","{N}的{A}补充条款","关于开展{M}{N}{A}工作的通知","关于{Q}{N}的{A}公告","{M}{N}年度{A}报告","关于{N}无法{V}的说明","{N}的{A}告知书"],"absurd":["当{N}{V}了{Q}{N}","{P}把{Q}{N}{V}成{M}{N}","{P}与{Q}{N}","{N}为什么{V}了{Q}{N}？","{P}给{Q}{N}起的名字","关于{M}{N}的投诉信","{P}梦见{Q}{N}{V}了","{N}、{N}与失踪的{Q}{N}","一封来自{M}{N}的挂号信","{N}学会{V}的那天","{N}的{A}保修卡","{P}的{M}{N}"]}};</script>
+  <script>/*
+ * 浮辞 · 网页轻量版 —— 离线造诗引擎
+ *
+ * 这是桌面版 FuCi.Core 的 JavaScript 移植：
+ *   DeterministicRandom / BatchPlanner / LineWorkshop / TitleWorkshop / PoemComposer
+ * 使用相同的内置词库、模板、种子算法与排版约束，因此同一颗种子在桌面版与网页版会得到同一首诗。
+ * 不依赖 DOM、网络、第三方库或构建工具；在浏览器里挂在 window.FuCiEngine，在 Node 里可 require。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.FuCiEngine = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var STYLE_KEYS = ['lyric', 'treatise', 'bureaucratic', 'absurd'];
+  var STYLE_NAMES = ['抒情', '玄思', '公文', '荒诞'];
+  var MIN_LINE_LENGTH = 3;
+  var MAX_LINE_LENGTH = 32;
+  var RECENT_WORD_WINDOW = 5;
+  var MASK64 = (1n << 64n) - 1n;
+
+  var AUXILIARIES = [
+    '正在', '已经', '还在', '还没有', '还没', '没有', '忘了', '学会了', '不能', '也会', '决定',
+    '已', '还要', '仍在', '打算去', '负责'
+  ];
+
+  /** 字数口径与桌面版一致：只数汉字，标点、空白、标题、序号都不算。 */
+  function countHan(text) {
+    if (!text) return 0;
+    var count = 0;
+    for (var i = 0; i < text.length; i++) {
+      var code = text.charCodeAt(i);
+      if ((code >= 0x4E00 && code <= 0x9FFF) || (code >= 0x3400 && code <= 0x4DBF)) count++;
+    }
+    return count;
+  }
+
+  /** SplitMix64，带无偏拒绝采样。与桌面版 DeterministicRandom 逐位一致。 */
+  function DeterministicRandom(seed) {
+    var state = (BigInt(seed >>> 0) * 0x9E3779B97F4A7C15n) & MASK64;
+    this._state = state ^ 0xD1B54A32D192ED03n;
+  }
+
+  DeterministicRandom.prototype.nextUInt32 = function () {
+    this._state = (this._state + 0x9E3779B97F4A7C15n) & MASK64;
+    var z = this._state;
+    z = ((z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n) & MASK64;
+    z = ((z ^ (z >> 27n)) * 0x94D049BB133111EBn) & MASK64;
+    z = z ^ (z >> 31n);
+    return Number(z >> 32n) >>> 0;
+  };
+
+  DeterministicRandom.prototype.nextInt = function (maxExclusive) {
+    if (maxExclusive <= 0) throw new RangeError('maxExclusive must be positive');
+    var limit = 0xFFFFFFFF - (0xFFFFFFFF % maxExclusive);
+    var sample;
+    do {
+      sample = this.nextUInt32();
+    } while (sample >= limit);
+    return sample % maxExclusive;
+  };
+
+  DeterministicRandom.prototype.nextRange = function (minInclusive, maxInclusive) {
+    if (maxInclusive < minInclusive) throw new RangeError('invalid range');
+    return minInclusive + this.nextInt(maxInclusive - minInclusive + 1);
+  };
+
+  DeterministicRandom.prototype.nextDouble = function () {
+    return (this.nextUInt32() >>> 8) / 16777216.0;
+  };
+
+  DeterministicRandom.prototype.pick = function (items) {
+    if (!items || items.length === 0) throw new Error('cannot pick from an empty list');
+    return items[this.nextInt(items.length)];
+  };
+
+  DeterministicRandom.prototype.shuffle = function (items) {
+    for (var i = items.length - 1; i > 0; i--) {
+      var j = this.nextInt(i + 1);
+      var temp = items[i];
+      items[i] = items[j];
+      items[j] = temp;
+    }
+    return items;
+  };
+
+  function randomSeed() {
+    if (typeof crypto !== 'undefined' && crypto && typeof crypto.getRandomValues === 'function') {
+      var buffer = new Uint32Array(1);
+      crypto.getRandomValues(buffer);
+      return buffer[0] >>> 0;
+    }
+    return Math.floor(Math.random() * 0x100000000) >>> 0;
+  }
+
+  function parsePattern(pattern) {
+    var parts = [];
+    var literal = '';
+    var known = 'NAOMVPQD';
+
+    function flushLiteral() {
+      if (literal.length > 0) {
+        parts.push({ slot: false, text: literal });
+        literal = '';
+      }
+    }
+
+    for (var i = 0; i < pattern.length; i++) {
+      var ch = pattern[i];
+      if (ch === '{') {
+        flushLiteral();
+        var close = pattern.indexOf('}', i + 1);
+        if (close < 0 || close !== i + 2 || known.indexOf(pattern[i + 1]) < 0) {
+          throw new Error('模板占位符无效：' + pattern);
+        }
+        parts.push({ slot: true, kind: pattern[i + 1] });
+        i = close;
+      } else if (ch === '}') {
+        throw new Error('模板花括号不成对：' + pattern);
+      } else {
+        literal += ch;
+      }
+    }
+    flushLiteral();
+    return parts;
+  }
+
+  function makeLineTemplate(pattern) {
+    var parts = parsePattern(pattern);
+    var kinds = [];
+    var fixedHan = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].slot) kinds.push(parts[i].kind);
+      else fixedHan += countHan(parts[i].text);
+    }
+    return { pattern: pattern, parts: parts, kinds: kinds, fixedHan: fixedHan };
+  }
+
+  function prepareModel(data) {
+    if (!data || !data.words) throw new Error('缺少词库数据');
+    var kinds = ['N', 'A', 'O', 'M', 'V', 'P', 'Q', 'D'];
+    var pools = {};
+    var lengths = {};
+
+    for (var k = 0; k < kinds.length; k++) {
+      var kind = kinds[k];
+      var source = data.words[kind] || [];
+      var grouped = {};
+      var lengthSet = {};
+      for (var i = 0; i < source.length; i++) {
+        var len = countHan(source[i]);
+        if (len <= 0) continue;
+        if (!grouped[len]) grouped[len] = [];
+        grouped[len].push(source[i]);
+        lengthSet[len] = true;
+      }
+      pools[kind] = grouped;
+      lengths[kind] = Object.keys(lengthSet).map(Number).sort(function (a, b) { return a - b; });
+    }
+
+    var shared = data.shared.map(makeLineTemplate);
+    var own = STYLE_KEYS.map(function (key) { return data.own[key].map(makeLineTemplate); });
+    var titles = STYLE_KEYS.map(function (key) { return data.titles[key].map(parsePattern); });
+
+    return { words: data.words, pools: pools, lengths: lengths, shared: shared, own: own, titles: titles };
+  }
+
+  function create(data) {
+    var model = prepareModel(data);
+
+    // ---------- BatchPlanner ----------
+    function chooseClosestLineTotal(totalCharacters, targetLineLength, minimumLines, maximumLines) {
+      if (maximumLines < minimumLines) throw new Error('可行行数区间为空');
+      var ideal = totalCharacters / targetLineLength;
+      if (ideal <= minimumLines) return minimumLines;
+      if (ideal >= maximumLines) return maximumLines;
+      var from = Math.max(minimumLines, Math.floor(ideal) - 2);
+      var to = Math.min(maximumLines, Math.ceil(ideal) + 2);
+      var best = -1;
+      var bestError = Infinity;
+      var bestDistance = Infinity;
+      for (var lines = from; lines <= to; lines++) {
+        var actual = totalCharacters / lines;
+        var error = Math.abs(actual - targetLineLength);
+        var distance = Math.abs(lines - ideal);
+        if (error < bestError - 1e-12 || (Math.abs(error - bestError) <= 1e-12 && distance < bestDistance)) {
+          best = lines;
+          bestError = error;
+          bestDistance = distance;
+        }
+      }
+      if (best < 0) throw new Error('未能在可行行数区间内找到解');
+      return best;
+    }
+
+    function allocateLineCounts(totalLines, count, rng) {
+      if (count <= 0) throw new RangeError('count must be positive');
+      if (totalLines < count) throw new Error('总行数少于诗的本数');
+      var counts = new Array(count);
+      var base = Math.floor(totalLines / count);
+      var remainder = totalLines % count;
+      for (var i = 0; i < count; i++) counts[i] = base + (i < remainder ? 1 : 0);
+      rng.shuffle(counts);
+      return counts;
+    }
+
+    function allocateCharacterCounts(totalCharacters, lineCounts, targetPoemLength, rng) {
+      var count = lineCounts.length;
+      var totalLines = 0;
+      for (var i = 0; i < count; i++) totalLines += lineCounts[i];
+
+      var minimums = new Array(count);
+      var caps = new Array(count);
+      var exact = new Array(count);
+      var characters = new Array(count);
+      var sum = 0;
+      for (i = 0; i < count; i++) {
+        minimums[i] = lineCounts[i] * MIN_LINE_LENGTH;
+        caps[i] = lineCounts[i] * MAX_LINE_LENGTH;
+        exact[i] = totalCharacters * lineCounts[i] / totalLines;
+        var initial = Math.floor(exact[i] + 1e-12);
+        if (initial < minimums[i]) initial = minimums[i];
+        if (initial > caps[i]) initial = caps[i];
+        characters[i] = initial;
+        sum += initial;
+      }
+
+      var guard = 0;
+      while (sum < totalCharacters) {
+        var pick = -1;
+        var bestScore = -Infinity;
+        for (i = 0; i < count; i++) {
+          if (characters[i] >= caps[i]) continue;
+          var score = exact[i] - characters[i];
+          if (score > bestScore + 1e-12) {
+            bestScore = score;
+            pick = i;
+          }
+        }
+        if (pick < 0) throw new Error('无法分配目标字数');
+        characters[pick]++;
+        sum++;
+        if (++guard > totalCharacters + count + 8) throw new Error('字数分配未收敛');
+      }
+
+      while (sum > totalCharacters) {
+        pick = -1;
+        var worstScore = Infinity;
+        for (i = 0; i < count; i++) {
+          if (characters[i] <= minimums[i]) continue;
+          score = exact[i] - characters[i];
+          if (score < worstScore - 1e-12) {
+            worstScore = score;
+            pick = i;
+          }
+        }
+        if (pick < 0) throw new Error('无法回收多余字数');
+        characters[pick]--;
+        sum--;
+        if (++guard > totalCharacters + count + 16) throw new Error('字数回收未收敛');
+      }
+
+      if (count >= 2) {
+        var band = Math.min(24, Math.max(3, Math.round(targetPoemLength * 0.16)));
+        var lowers = new Array(count);
+        var uppers = new Array(count);
+        for (i = 0; i < count; i++) {
+          lowers[i] = Math.max(minimums[i], Math.floor(exact[i] - band));
+          uppers[i] = Math.min(caps[i], Math.ceil(exact[i] + band));
+          if (lowers[i] > characters[i]) lowers[i] = characters[i];
+          if (uppers[i] < characters[i]) uppers[i] = characters[i];
+        }
+
+        var maxStep = Math.max(1, Math.min(6, Math.floor(band / 3)));
+        var operations = Math.min(240, count * 3);
+        for (var op = 0; op < operations; op++) {
+          var donor = rng.nextInt(count);
+          var receiver = rng.nextInt(count - 1);
+          if (receiver >= donor) receiver++;
+          if (rng.nextInt(2) === 0) {
+            var temporary = donor;
+            donor = receiver;
+            receiver = temporary;
+          }
+          var available = characters[donor] - lowers[donor];
+          var room = uppers[receiver] - characters[receiver];
+          var step = rng.nextRange(1, maxStep);
+          if (step > available) step = available;
+          if (step > room) step = room;
+          if (step <= 0) continue;
+          characters[donor] -= step;
+          characters[receiver] += step;
+        }
+      }
+      return characters;
+    }
+
+    function createPlan(count, targetLineLength, targetPoemLength, rng) {
+      var totalCharacters = count * targetPoemLength;
+      var totalLines = chooseClosestLineTotal(
+        totalCharacters, targetLineLength, count, Math.floor(totalCharacters / MIN_LINE_LENGTH));
+      var lineCounts = allocateLineCounts(totalLines, count, rng);
+      var characterCounts = allocateCharacterCounts(totalCharacters, lineCounts, targetPoemLength, rng);
+      return {
+        characterCounts: characterCounts,
+        lineCounts: lineCounts,
+        totalCharacters: totalCharacters,
+        totalLines: totalLines
+      };
+    }
+
+    function distributeLineLengths(characters, lineCount, rng) {
+      if (lineCount <= 0) throw new RangeError('lineCount must be positive');
+      if (characters < lineCount * MIN_LINE_LENGTH || characters > lineCount * MAX_LINE_LENGTH) {
+        throw new Error('字数与行数不匹配，无法排版');
+      }
+      var base = Math.floor(characters / lineCount);
+      var remainder = characters % lineCount;
+      var lengths = new Array(lineCount);
+      for (var i = 0; i < lineCount; i++) lengths[i] = base + (i < remainder ? 1 : 0);
+      rng.shuffle(lengths);
+
+      if (lineCount >= 2) {
+        var operations = Math.min(160, Math.max(8, lineCount * 3));
+        for (var op = 0; op < operations; op++) {
+          var donor = rng.nextInt(lineCount);
+          var receiver = rng.nextInt(lineCount - 1);
+          if (receiver >= donor) receiver++;
+          if (rng.nextInt(2) === 0) {
+            var temporary = donor;
+            donor = receiver;
+            receiver = temporary;
+          }
+          var available = lengths[donor] - MIN_LINE_LENGTH;
+          var room = MAX_LINE_LENGTH - lengths[receiver];
+          var step = rng.nextRange(1, 4);
+          if (step > available) step = available;
+          if (step > room) step = room;
+          if (step <= 0) continue;
+          lengths[donor] -= step;
+          lengths[receiver] += step;
+        }
+      }
+      return lengths;
+    }
+
+    // ---------- LineWorkshop ----------
+    function buildFeasibility(slotKinds, remainder) {
+      var can = new Array(slotKinds.length + 1);
+      for (var i = 0; i <= slotKinds.length; i++) can[i] = new Uint8Array(remainder + 1);
+      can[slotKinds.length][0] = 1;
+      for (var slot = slotKinds.length - 1; slot >= 0; slot--) {
+        var availableLengths = model.lengths[slotKinds[slot]];
+        for (var left = 0; left <= remainder; left++) {
+          for (var k = 0; k < availableLengths.length; k++) {
+            var len = availableLengths[k];
+            if (len <= left && can[slot + 1][left - len]) {
+              can[slot][left] = 1;
+              break;
+            }
+          }
+        }
+      }
+      return can;
+    }
+
+    function canFill(template, targetLength) {
+      var remainder = targetLength - template.fixedHan;
+      if (remainder < 0) return false;
+      return !!buildFeasibility(template.kinds, remainder)[0][remainder];
+    }
+
+    function collectCandidates(kind, left, slotIndex, can, usedInLine, allowLineReuse) {
+      var result = [];
+      var availableLengths = model.lengths[kind];
+      for (var i = 0; i < availableLengths.length; i++) {
+        var len = availableLengths[i];
+        if (len > left) continue;
+        if (!can[slotIndex + 1][left - len]) continue;
+        var bucket = model.pools[kind][len];
+        if (!bucket) continue;
+        for (var j = 0; j < bucket.length; j++) {
+          var word = bucket[j];
+          if (!allowLineReuse && usedInLine.indexOf(word) >= 0) continue;
+          result.push(word);
+        }
+      }
+      return result;
+    }
+
+    function preferNaturalAspect(template, partIndex, kind, candidates) {
+      if (kind !== 'V' || candidates.length === 0) return candidates;
+      var previousLiteral = partIndex > 0 && !template.parts[partIndex - 1].slot
+        ? template.parts[partIndex - 1].text : '';
+      var nextLiteral = partIndex + 1 < template.parts.length && !template.parts[partIndex + 1].slot
+        ? template.parts[partIndex + 1].text : '';
+      var auxiliaryBefore = false;
+      for (var i = 0; i < AUXILIARIES.length; i++) {
+        if (previousLiteral.endsWith(AUXILIARIES[i])) {
+          auxiliaryBefore = true;
+          break;
+        }
+      }
+      var particleAfter = nextLiteral.length > 0 && '了着过成掉'.indexOf(nextLiteral[0]) >= 0;
+      if (!auxiliaryBefore && !particleAfter) return candidates;
+      var filtered = [];
+      for (i = 0; i < candidates.length; i++) {
+        var word = candidates[i];
+        if (!word.endsWith('了') && !word.endsWith('着') && !word.endsWith('过')) filtered.push(word);
+      }
+      return filtered.length > 0 ? filtered : candidates;
+    }
+
+    function selectTemplate(ctx, targetLength) {
+      var own = model.own[ctx.mode];
+      var shared = model.shared;
+      for (var pass = 0; pass < 2; pass++) {
+        var skipRecent = pass === 0;
+        var ownFeasible = [];
+        var sharedFeasible = [];
+        for (var i = 0; i < own.length; i++) {
+          if ((!skipRecent || !ctx.isRecentTemplate(own[i].pattern)) && canFill(own[i], targetLength)) {
+            ownFeasible.push(own[i]);
+          }
+        }
+        for (i = 0; i < shared.length; i++) {
+          if ((!skipRecent || !ctx.isRecentTemplate(shared[i].pattern)) && canFill(shared[i], targetLength)) {
+            sharedFeasible.push(shared[i]);
+          }
+        }
+        var preferOwn = ctx.rng.nextDouble() < 0.72;
+        if (preferOwn) {
+          if (ownFeasible.length > 0) return ctx.rng.pick(ownFeasible);
+          if (sharedFeasible.length > 0) return ctx.rng.pick(sharedFeasible);
+        } else {
+          if (sharedFeasible.length > 0) return ctx.rng.pick(sharedFeasible);
+          if (ownFeasible.length > 0) return ctx.rng.pick(ownFeasible);
+        }
+      }
+      return null;
+    }
+
+    function tryFillLine(template, ctx, targetLength) {
+      var remainder = targetLength - template.fixedHan;
+      if (remainder < 0) return null;
+      var can = buildFeasibility(template.kinds, remainder);
+      if (!can[0][remainder]) return null;
+
+      var builder = '';
+      var usedInLine = [];
+      var slotIndex = 0;
+      var left = remainder;
+
+      for (var partIndex = 0; partIndex < template.parts.length; partIndex++) {
+        var part = template.parts[partIndex];
+        if (!part.slot) {
+          builder += part.text;
+          continue;
+        }
+        var kind = part.kind;
+        var candidates = collectCandidates(kind, left, slotIndex, can, usedInLine, false);
+        candidates = preferNaturalAspect(template, partIndex, kind, candidates);
+        if (candidates.length === 0) {
+          candidates = collectCandidates(kind, left, slotIndex, can, usedInLine, true);
+          candidates = preferNaturalAspect(template, partIndex, kind, candidates);
+          if (candidates.length === 0) return null;
+        }
+
+        var preferred = [];
+        for (var i = 0; i < candidates.length; i++) {
+          var word = candidates[i];
+          var usedRecently = ctx.lastUsed.has(word) && ctx.lineIndex - ctx.lastUsed.get(word) <= RECENT_WORD_WINDOW;
+          var isActiveMotif = word === ctx.motif && ctx.motifUses < 2;
+          if (!usedRecently || isActiveMotif) preferred.push(word);
+        }
+        if (preferred.length === 0) preferred = candidates;
+
+        var chosen = null;
+        if (kind === ctx.motifKind && candidates.indexOf(ctx.motif) >= 0
+          && usedInLine.indexOf(ctx.motif) < 0 && ctx.motifUses < 2) {
+          var motifChance = ctx.motifUses === 0 ? 0.86 : 0.22;
+          if (ctx.rng.nextDouble() < motifChance) chosen = ctx.motif;
+        }
+        if (chosen === null) chosen = preferred[ctx.rng.nextInt(preferred.length)];
+
+        usedInLine.push(chosen);
+        builder += chosen;
+        left -= countHan(chosen);
+        slotIndex++;
+      }
+
+      if (left !== 0) return null;
+      for (i = 0; i < usedInLine.length; i++) {
+        var usedWord = usedInLine[i];
+        ctx.lastUsed.set(usedWord, ctx.lineIndex);
+        if (usedWord === ctx.motif) ctx.motifUses++;
+      }
+      return builder;
+    }
+
+    function composeLine(ctx, targetLength) {
+      for (var retry = 0; retry < 16; retry++) {
+        var template = selectTemplate(ctx, targetLength);
+        if (!template) break;
+        var text = tryFillLine(template, ctx, targetLength);
+        if (text !== null) {
+          ctx.rememberTemplate(template.pattern);
+          return text;
+        }
+      }
+      throw new Error('没有找到能写满 ' + targetLength + ' 字的诗行模板');
+    }
+
+    function pickPunctuation(mode, isFinal, rng) {
+      var marks;
+      var weights;
+      if (mode === 0) {
+        if (isFinal) {
+          marks = ['。', '……', '？', '！', '——']; weights = [60, 17, 10, 5, 8];
+        } else {
+          marks = ['，', '。', '……', '？', '；', '——']; weights = [68, 13, 8, 5, 2, 4];
+        }
+      } else if (mode === 1) {
+        if (isFinal) {
+          marks = ['。', '？', '……', '！']; weights = [82, 10, 6, 2];
+        } else {
+          marks = ['，', '。', '；', '？', '……']; weights = [54, 30, 8, 4, 4];
+        }
+      } else if (mode === 2) {
+        if (isFinal) {
+          marks = ['。', '？', '……']; weights = [92, 5, 3];
+        } else {
+          marks = ['，', '。', '；', '？']; weights = [50, 38, 10, 2];
+        }
+      } else {
+        if (isFinal) {
+          marks = ['。', '？', '！', '……', '——']; weights = [50, 24, 8, 12, 6];
+        } else {
+          marks = ['，', '。', '？', '！', '……', '——']; weights = [56, 24, 9, 4, 5, 2];
+        }
+      }
+      var total = 0;
+      for (var i = 0; i < weights.length; i++) total += weights[i];
+      var pick = rng.nextInt(total);
+      for (i = 0; i < marks.length; i++) {
+        pick -= weights[i];
+        if (pick < 0) return marks[i];
+      }
+      return marks[0];
+    }
+
+    // ---------- TitleWorkshop ----------
+    function fillTitle(template, ctx) {
+      var builder = '';
+      var used = [];
+      for (var partIndex = 0; partIndex < template.length; partIndex++) {
+        var part = template[partIndex];
+        if (!part.slot) {
+          builder += part.text;
+          continue;
+        }
+        var kind = part.kind;
+        var chosen = null;
+        if (kind === ctx.motifKind && used.indexOf(ctx.motif) < 0 && ctx.rng.nextDouble() < 0.82) {
+          chosen = ctx.motif;
+        }
+        if (chosen === null) {
+          var pool = model.words[kind];
+          for (var tries = 0; tries < 24; tries++) {
+            var candidate = pool[ctx.rng.nextInt(pool.length)];
+            if (used.indexOf(candidate) < 0 && !(candidate === ctx.motif && used.indexOf(ctx.motif) >= 0)) {
+              chosen = candidate;
+              break;
+            }
+          }
+          if (chosen === null) chosen = pool[ctx.rng.nextInt(pool.length)];
+        }
+        builder += chosen;
+        if (used.indexOf(chosen) < 0) used.push(chosen);
+      }
+      return builder;
+    }
+
+    function toChineseNumber(value) {
+      var digits = '零一二三四五六七八九';
+      if (value <= 0) return '零';
+      if (value < 10) return digits[value];
+      if (value < 20) return '十' + (value % 10 === 0 ? '' : digits[value % 10]);
+      if (value < 100) return digits[Math.floor(value / 10)] + '十' + (value % 10 === 0 ? '' : digits[value % 10]);
+      if (value < 1000) {
+        var hundreds = Math.floor(value / 100);
+        var rest = value % 100;
+        var tail;
+        if (rest === 0) tail = '';
+        else if (rest < 10) tail = '零' + digits[rest];
+        else if (rest < 20) tail = '一' + toChineseNumber(rest);
+        else tail = toChineseNumber(rest);
+        return digits[hundreds] + '百' + tail;
+      }
+      return String(value);
+    }
+
+    function composeTitle(ctx, existingTitles) {
+      var templates = model.titles[ctx.mode];
+      for (var attempt = 0; attempt < 120; attempt++) {
+        var template = templates[ctx.rng.nextInt(templates.length)];
+        var title = fillTitle(template, ctx);
+        var length = countHan(title);
+        if (length < 4 || length > 28) continue;
+        if (!existingTitles.has(title)) return title;
+      }
+      var baseTitle = fillTitle(templates[ctx.rng.nextInt(templates.length)], ctx);
+      for (var suffix = 1; suffix <= 2000; suffix++) {
+        var candidate = baseTitle + '（其' + toChineseNumber(suffix) + '）';
+        if (!existingTitles.has(candidate)) return candidate;
+      }
+      throw new Error('无法生成不重复的标题');
+    }
+
+    // ---------- PoemComposer ----------
+    function nextMode(bag, rng) {
+      if (bag.length === 0) {
+        for (var i = 0; i < STYLE_KEYS.length; i++) bag.push(i);
+        rng.shuffle(bag);
+      }
+      return bag.pop();
+    }
+
+    function pickMotif(mode, rng) {
+      var roll = rng.nextDouble();
+      var kind;
+      if (mode === 0) kind = 'N';
+      else if (mode === 1) kind = roll < 0.62 ? 'A' : 'N';
+      else if (mode === 2) kind = roll < 0.66 ? 'O' : 'N';
+      else if (roll < 0.45) kind = 'N';
+      else if (roll < 0.72) kind = 'O';
+      else kind = 'P';
+      var pool = model.words[kind];
+      return { kind: kind, word: pool[rng.nextInt(pool.length)] };
+    }
+
+    function planStanzas(lineCount, rng) {
+      var ends = new Array(lineCount);
+      for (var i = 0; i < lineCount; i++) ends[i] = false;
+      var remaining = lineCount;
+      var cursor = 0;
+      while (remaining > 0) {
+        var size;
+        if (remaining <= 6) size = remaining;
+        else size = rng.nextRange(3, Math.min(6, remaining - 3));
+        cursor += size;
+        ends[cursor - 1] = true;
+        remaining -= size;
+      }
+      return ends;
+    }
+
+    function makeContext(rng, mode, motifKind, motif) {
+      return {
+        rng: rng,
+        mode: mode,
+        motifKind: motifKind,
+        motif: motif,
+        motifUses: 0,
+        lineIndex: 0,
+        lastUsed: new Map(),
+        recentTemplates: [],
+        isRecentTemplate: function (pattern) { return this.recentTemplates.indexOf(pattern) >= 0; },
+        rememberTemplate: function (pattern) {
+          this.recentTemplates.push(pattern);
+          if (this.recentTemplates.length > 4) this.recentTemplates.shift();
+        }
+      };
+    }
+
+    function generate(options) {
+      options = options || {};
+      var count = options.count === undefined ? 12 : Number(options.count);
+      var lineLength = options.line === undefined ? 10 : Number(options.line);
+      var poemLength = options.poem === undefined ? 96 : Number(options.poem);
+
+      if (!Number.isInteger(count) || !Number.isInteger(lineLength) || !Number.isInteger(poemLength)) {
+        throw new RangeError('生成数量、平均单句长度、平均每首字数都必须是整数');
+      }
+      if (count < 1 || count > 36) throw new RangeError('网页轻量版生成数量范围是 1–36 首');
+      if (lineLength < 4 || lineLength > 24) throw new RangeError('平均单句长度范围是 4–24 字');
+      if (poemLength < 24 || poemLength > 240) throw new RangeError('平均每首诗字数范围是 24–240 字');
+
+      var seed = options.seed === undefined || options.seed === null ? randomSeed() : (Number(options.seed) >>> 0);
+      var rng = new DeterministicRandom(seed);
+      var plan = createPlan(count, lineLength, poemLength, rng);
+      var poems = [];
+      var existingTitles = new Set();
+      var modeBag = [];
+
+      for (var poemIndex = 0; poemIndex < count; poemIndex++) {
+        var mode = nextMode(modeBag, rng);
+        var motif = pickMotif(mode, rng);
+        var ctx = makeContext(rng, mode, motif.kind, motif.word);
+        var title = composeTitle(ctx, existingTitles);
+        existingTitles.add(title);
+
+        var lineLengths = distributeLineLengths(plan.characterCounts[poemIndex], plan.lineCounts[poemIndex], rng);
+        var stanzaEnds = planStanzas(lineLengths.length, rng);
+        var lines = [];
+        for (var lineIndex = 0; lineIndex < lineLengths.length; lineIndex++) {
+          var body = composeLine(ctx, lineLengths[lineIndex]);
+          var actualCharacters = countHan(body);
+          if (actualCharacters !== lineLengths[lineIndex]) {
+            throw new Error('诗行字数偏离计划：期望 ' + lineLengths[lineIndex] + '，实际 ' + actualCharacters);
+          }
+          var punctuation = pickPunctuation(mode, lineIndex === lineLengths.length - 1, rng);
+          lines.push({ text: body + punctuation, endsStanza: stanzaEnds[lineIndex] });
+          ctx.lineIndex++;
+        }
+
+        var characterCount = 0;
+        var lineCount = lines.length;
+        for (var i = 0; i < lines.length; i++) {
+          characterCount += countHan(lines[i].text);
+        }
+        if (characterCount !== plan.characterCounts[poemIndex]) throw new Error('诗稿字数偏离批次计划');
+        poems.push({
+          title: title,
+          styleKey: STYLE_KEYS[mode],
+          styleName: STYLE_NAMES[mode],
+          lines: lines,
+          characterCount: characterCount,
+          lineCount: lineCount
+        });
+      }
+
+      var totalCharacters = 0;
+      var totalLines = 0;
+      for (var p = 0; p < poems.length; p++) {
+        totalCharacters += poems[p].characterCount;
+        totalLines += poems[p].lineCount;
+      }
+      return {
+        seed: seed,
+        count: count,
+        lineLength: lineLength,
+        poemLength: poemLength,
+        poems: poems,
+        totalCharacters: totalCharacters,
+        totalLines: totalLines,
+        averageLineLength: totalCharacters / totalLines,
+        averagePoemLength: totalCharacters / count
+      };
+    }
+
+    function formatPlainText(batch) {
+      if (!batch || !batch.poems) throw new TypeError('batch is required');
+      var builder = '';
+      for (var poemIndex = 0; poemIndex < batch.poems.length; poemIndex++) {
+        if (poemIndex > 0) builder += '\r\n\r\n';
+        var poem = batch.poems[poemIndex];
+        builder += String(poemIndex + 1).padStart(2, '0') + ' / ' + poem.styleName + '\r\n';
+        builder += '《' + poem.title + '》\r\n\r\n';
+        for (var lineIndex = 0; lineIndex < poem.lines.length; lineIndex++) {
+          var line = poem.lines[lineIndex];
+          builder += line.text + '\r\n';
+          if (line.endsStanza && lineIndex < poem.lines.length - 1) builder += '\r\n';
+        }
+      }
+      return builder;
+    }
+
+    return {
+      generate: generate,
+      formatPlainText: formatPlainText,
+      countHan: countHan,
+      limits: { count: [1, 36], line: [4, 24], poem: [24, 240] },
+      styles: STYLE_NAMES.slice()
+    };
+  }
+
+  return { create: create };
+});
+</script>
+  <script>(function () {
+  'use strict';
+
+  var PRESETS = [
+    { key: 'tipsy', count: 6, line: 8, poem: 56 },
+    { key: 'addictive', count: 18, line: 11, poem: 110 },
+    { key: 'wild', count: 30, line: 14, poem: 180 }
+  ];
+
+  function init() {
+    if (!window.FuCiEngine || !window.FUCI_DATA) {
+      document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">页面数据没有加载完整，请重新下载这份 HTML 文件。</p>';
+      return;
+    }
+
+    var engine = window.FuCiEngine.create(window.FUCI_DATA);
+    var $ = function (id) { return document.getElementById(id); };
+    var els = {
+      count: $('count'),
+      line: $('line'),
+      poem: $('poem'),
+      countOut: $('countOut'),
+      lineOut: $('lineOut'),
+      poemOut: $('poemOut'),
+      generateBtn: $('generateBtn'),
+      presets: Array.prototype.slice.call(document.querySelectorAll('.chip[data-preset]')),
+      copyBtn: $('copyBtn'),
+      downloadBtn: $('downloadBtn'),
+      copyLabel: $('copyLabel'),
+      paperScroll: $('paperScroll'),
+      emptyState: $('emptyState'),
+      poems: $('poems'),
+      batchBadge: $('batchBadge'),
+      statLeft: $('statLeft'),
+      statRight: $('statRight'),
+      toast: $('toast'),
+      liveRegion: $('liveRegion')
+    };
+
+    var state = {
+      batch: null,
+      elapsedMs: 0,
+      copyTimer: null,
+      toastTimer: null
+    };
+
+    function pad2(value) { return value < 10 ? '0' + value : String(value); }
+
+    function groupThousands(value) {
+      return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (ch) {
+        if (ch === '&') return '&amp;';
+        if (ch === '<') return '&lt;';
+        if (ch === '>') return '&gt;';
+        if (ch === '"') return '&quot;';
+        return '&#39;';
+      });
+    }
+
+    function readParams() {
+      return {
+        count: Number(els.count.value),
+        line: Number(els.line.value),
+        poem: Number(els.poem.value)
+      };
+    }
+
+    function updateSlider(input, output) {
+      var min = Number(input.min);
+      var max = Number(input.max);
+      var value = Number(input.value);
+      var percent = ((value - min) / (max - min)) * 100;
+      input.style.setProperty('--p', percent.toFixed(2) + '%');
+      output.textContent = String(value);
+    }
+
+    function syncPresetButtons(params) {
+      for (var i = 0; i < els.presets.length; i++) {
+        var button = els.presets[i];
+        var preset = null;
+        for (var j = 0; j < PRESETS.length; j++) {
+          if (PRESETS[j].key === button.getAttribute('data-preset')) preset = PRESETS[j];
+        }
+        var active = !!preset && preset.count === params.count && preset.line === params.line && preset.poem === params.poem;
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+
+    function syncControls() {
+      updateSlider(els.count, els.countOut);
+      updateSlider(els.line, els.lineOut);
+      updateSlider(els.poem, els.poemOut);
+      var params = readParams();
+      syncPresetButtons(params);
+      if (!state.batch) {
+        els.statLeft.textContent = '配方：' + params.count + ' 首 · 平均 ' + params.line + ' 字/行 · ' + params.poem + ' 字/首';
+      }
+    }
+
+    function applyPreset(preset) {
+      els.count.value = String(preset.count);
+      els.line.value = String(preset.line);
+      els.poem.value = String(preset.poem);
+      syncControls();
+    }
+
+    function clearCopyFlash() {
+      if (state.copyTimer) {
+        clearTimeout(state.copyTimer);
+        state.copyTimer = null;
+      }
+      els.copyLabel.textContent = '复制全部';
+      els.copyBtn.classList.remove('copied');
+      els.copyBtn.setAttribute('aria-label', '复制全部诗稿');
+    }
+
+    function flashCopied(count) {
+      if (state.copyTimer) clearTimeout(state.copyTimer);
+      els.copyLabel.textContent = '已复制';
+      els.copyBtn.classList.add('copied');
+      els.copyBtn.setAttribute('aria-label', '已复制 ' + count + ' 首诗稿');
+      state.copyTimer = setTimeout(clearCopyFlash, 1800);
+    }
+
+    function showToast(message, isError) {
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      els.toast.textContent = message;
+      els.toast.classList.toggle('error', !!isError);
+      els.toast.classList.add('show');
+      state.toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 3000);
+    }
+
+    function announce(message) {
+      els.liveRegion.textContent = '';
+      window.setTimeout(function () { els.liveRegion.textContent = message; }, 20);
+    }
+
+    function renderPoemMarkup(poem, index) {
+      var stanzas = [];
+      var currentStanza = [];
+      for (var i = 0; i < poem.lines.length; i++) {
+        var line = poem.lines[i];
+        currentStanza.push('<span class="poem-line">' + escapeHtml(line.text) + '</span>');
+        if (line.endsStanza || i === poem.lines.length - 1) {
+          stanzas.push('<p class="stanza">' + currentStanza.join('') + '</p>');
+          currentStanza = [];
+        }
+      }
+
+      return '<article class="poem" style="--i:' + Math.min(index, 6) + '" aria-label="第 ' + (index + 1)
+        + ' 首，' + poem.styleName + '：' + escapeHtml(poem.title) + '">'
+        + '<div class="poem-meta"><span class="poem-no">' + pad2(index + 1) + '</span>'
+        + '<span class="poem-slash" aria-hidden="true">/</span>'
+        + '<span class="poem-tone">' + poem.styleName + '</span></div>'
+        + '<h2 class="poem-title">《' + escapeHtml(poem.title) + '》</h2>'
+        + stanzas.join('')
+        + '</article>';
+    }
+
+    function renderBatch(batch) {
+      var chunks = [];
+      for (var i = 0; i < batch.poems.length; i++) {
+        if (i > 0) {
+          chunks.push('<div class="poem-divider" aria-hidden="true"><span>·</span><span>·</span><span>·</span></div>');
+        }
+        chunks.push(renderPoemMarkup(batch.poems[i], i));
+      }
+
+      els.poems.innerHTML = chunks.join('');
+      els.poems.dataset.seed = String(batch.seed);
+      els.emptyState.hidden = true;
+      els.poems.hidden = false;
+      els.batchBadge.textContent = '已得 ' + batch.count + ' 首';
+      els.batchBadge.classList.add('has-poems');
+      els.statLeft.textContent = '实测 ' + batch.averageLineLength.toFixed(1) + ' 字/行 · '
+        + batch.averagePoemLength.toFixed(1) + ' 字/首 · 共 ' + groupThousands(batch.totalCharacters) + ' 字';
+      var elapsed = state.elapsedMs;
+      els.statRight.textContent = batch.count + ' 首 · 用时 ' + (Math.max(elapsed, 1) / 1000).toFixed(2) + ' 秒';
+      els.copyBtn.disabled = false;
+      els.downloadBtn.disabled = false;
+      els.paperScroll.scrollTop = 0;
+      document.documentElement.dataset.generated = String(batch.count);
+      clearCopyFlash();
+    }
+
+    function generateBatch() {
+      var params = readParams();
+      var batch;
+      var start = performance.now();
+      try {
+        batch = engine.generate({ count: params.count, line: params.line, poem: params.poem });
+      } catch (error) {
+        showToast(error && error.message ? error.message : '这一炉没有写成，请再试一次。', true);
+        return;
+      }
+      state.elapsedMs = performance.now() - start;
+      state.batch = batch;
+      renderBatch(batch);
+      announce('已生成 ' + batch.count + ' 首现代诗，共 ' + groupThousands(batch.totalCharacters) + ' 个汉字。');
+    }
+
+    function legacyCopy(text) {
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(textarea);
+      var previousFocus = document.activeElement;
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (error) {
+        ok = false;
+      }
+      textarea.remove();
+      if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      return ok;
+    }
+
+    async function copyAll() {
+      if (!state.batch) return;
+      var text = engine.formatPlainText(state.batch);
+      var ok = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (error) {
+        ok = false;
+      }
+      if (!ok) ok = legacyCopy(text);
+
+      if (ok) {
+        flashCopied(state.batch.count);
+        showToast('已复制 ' + state.batch.count + ' 首 · 含标题、序号与标点');
+        announce('已复制全部 ' + state.batch.count + ' 首诗稿到剪贴板');
+      } else {
+        showToast('这个浏览器不允许写入剪贴板。请全选右侧诗稿后按 Ctrl+C 复制。', true);
+      }
+    }
+
+    function exportFilename(now) {
+      var date = now || new Date();
+      return '浮辞诗稿_' + date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate())
+        + '_' + pad2(date.getHours()) + pad2(date.getMinutes()) + '.txt';
+    }
+
+    function downloadTXT() {
+      if (!state.batch) return;
+      var text = engine.formatPlainText(state.batch);
+      var filename = exportFilename();
+      var blob = new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      showToast('已导出 TXT · ' + filename);
+      announce('已将诗稿导出为 TXT 文件 ' + filename);
+    }
+
+    for (var i = 0; i < els.presets.length; i++) {
+      (function (button) {
+        button.addEventListener('click', function () {
+          var key = button.getAttribute('data-preset');
+          for (var j = 0; j < PRESETS.length; j++) {
+            if (PRESETS[j].key === key) applyPreset(PRESETS[j]);
+          }
+        });
+      })(els.presets[i]);
+    }
+
+    [els.count, els.line, els.poem].forEach(function (input) {
+      input.addEventListener('input', syncControls);
+    });
+
+    els.generateBtn.addEventListener('click', generateBatch);
+    els.copyBtn.addEventListener('click', copyAll);
+    els.downloadBtn.addEventListener('click', downloadTXT);
+
+    document.addEventListener('keydown', function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.altKey) {
+        event.preventDefault();
+        generateBatch();
+      }
+    });
+
+    syncControls();
+    document.documentElement.dataset.ready = 'true';
+
+    // Small debugging/automation surface; the UI itself never depends on it.
+    window.FuCiDemo = Object.freeze({
+      getBatch: function () { return state.batch; },
+      generate: function (options) { return engine.generate(options); },
+      formatPlainText: engine.formatPlainText,
+      exportFilename: exportFilename
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

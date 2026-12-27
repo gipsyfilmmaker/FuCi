@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>浮辞 · AI Works cover 16:9</title>
+<style>
+  :root {
+    --ink: #1f2d2a;
+    --ink-soft: #4e6058;
+    --moss: #26483e;
+    --moss-dark: #17362f;
+    --paper: #f5eddf;
+    --paper-light: #fff8eb;
+    --accent: #b0462e;
+    --accent-dark: #8b341f;
+    --gold: #c39a64;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1600px; height: 900px; overflow: hidden; }
+  body { background: var(--paper); }
+  .cover {
+    position: relative; width: 1600px; height: 900px; overflow: hidden;
+    color: var(--ink); font-family: "FangSong", "STFangsong", "SimSun", serif;
+    background:
+      radial-gradient(760px 640px at 9% 5%, rgba(255, 252, 242, .98), transparent 70%),
+      radial-gradient(620px 560px at 90% 95%, rgba(207, 174, 127, .28), transparent 70%),
+      radial-gradient(700px 500px at 60% 30%, rgba(255, 244, 220, .6), transparent 72%),
+      linear-gradient(135deg, #f5eddf 0%, #f0e4d0 100%);
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .45;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");
+  }
+  .frame { position: absolute; inset: 35px; border: 1px solid rgba(104, 83, 55, .22); border-radius: 8px; pointer-events: none; }
+  .frame::before, .frame::after {
+    content: ""; position: absolute; width: 20px; height: 20px; border: 2px solid rgba(176, 70, 46, .72);
+  }
+  .frame::before { left: 18px; top: 18px; border-right: none; border-bottom: none; }
+  .frame::after { right: 18px; bottom: 18px; border-left: none; border-top: none; }
+
+  .brand-row { position: absolute; left: 96px; top: 78px; display: flex; align-items: center; gap: 18px; }
+  .seal {
+    width: 64px; height: 64px; border-radius: 13px; background: var(--accent);
+    color: #fff7e8; display: grid; place-items: center;
+    font-family: "STKaiti", "KaiTi", serif; font-size: 46px; line-height: 1;
+    box-shadow: inset 0 0 0 2px rgba(255, 245, 225, .35), 0 9px 18px rgba(105, 42, 23, .18);
+    transform: rotate(-2deg);
+  }
+  .brand-text { display: flex; flex-direction: column; gap: 5px; }
+  .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 700; letter-spacing: .18em; color: var(--moss); }
+  .brand-sub { font-family: "Microsoft YaHei", "DengXian", sans-serif; font-size: 16px; letter-spacing: .12em; color: #7a7164; }
+
+  .title-wrap { position: absolute; left: 83px; top: 160px; white-space: nowrap; }
+  .title {
+    margin: 0; font-family: "STKaiti", "KaiTi", "FangSong", serif; font-size: 252px; font-weight: 700;
+    line-height: .95; letter-spacing: .015em; color: var(--ink);
+    text-shadow: 0 4px 0 rgba(255, 251, 240, .5);
+  }
+  .title .dot { color: var(--accent); font-family: Georgia, serif; font-size: 95px; vertical-align: 46px; margin-left: 10px; }
+  .title-stamp {
+    position: absolute; left: 575px; top: 57px; width: 94px; height: 94px; border-radius: 50%;
+    border: 2px solid rgba(176, 70, 46, .78); color: var(--accent);
+    display: grid; place-items: center; transform: rotate(11deg);
+    font-family: "STKaiti", "KaiTi", serif; font-size: 27px; line-height: 1.05; text-align: center;
+    background: rgba(248, 232, 222, .68);
+  }
+  .tagline {
+    position: absolute; left: 96px; top: 485px; margin: 0;
+    font-family: "STKaiti", "KaiTi", "FangSong", serif; font-weight: 700; font-size: 68px; line-height: 1.2;
+    letter-spacing: .015em; color: var(--ink); white-space: nowrap;
+  }
+  .tagline em { font-style: normal; color: var(--accent); }
+  .lede {
+    position: absolute; left: 101px; top: 590px; margin: 0;
+    font-family: "Microsoft YaHei", "DengXian", sans-serif; font-size: 27px; line-height: 1.6; color: var(--ink-soft);
+    letter-spacing: .02em;
+  }
+  .lede strong { color: var(--moss); font-weight: 700; }
+  .features { position: absolute; left: 98px; top: 704px; display: flex; gap: 12px; }
+  .feature {
+    display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 19px;
+    border: 1px solid rgba(38, 72, 62, .35); border-radius: 999px; background: rgba(255, 252, 243, .58);
+    font-family: "Microsoft YaHei", "DengXian", sans-serif; font-size: 21px; font-weight: 600; color: var(--moss);
+  }
+  .feature::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .foot {
+    position: absolute; left: 100px; bottom: 77px; display: flex; align-items: center; gap: 15px;
+    font-family: Georgia, "Times New Roman", serif; font-size: 15px; letter-spacing: .16em; color: #7b7264;
+  }
+  .foot .rule { width: 43px; height: 1px; background: rgba(123, 114, 100, .55); }
+  .foot b { color: var(--moss); font-weight: 700; }
+
+  .panel {
+    position: absolute; right: 64px; top: 55px; width: 522px; height: 790px; border-radius: 42px; overflow: hidden;
+    background:
+      radial-gradient(360px 260px at 85% 5%, rgba(77, 130, 109, .46), transparent 70%),
+      linear-gradient(155deg, #2d5549 0%, #1e4037 43%, #17362f 100%);
+    box-shadow: 0 34px 65px rgba(39, 32, 20, .28), inset 0 0 0 1px rgba(255, 248, 230, .08);
+  }
+  .panel::before {
+    content: ""; position: absolute; width: 360px; height: 360px; right: -81px; top: -80px; border-radius: 50%;
+    border: 1px solid rgba(255, 239, 208, .18); box-shadow: 0 0 0 33px rgba(255, 239, 208, .035), 0 0 0 72px rgba(255, 239, 208, .025);
+  }
+  .sun {
+    position: absolute; right: 19px; top: 18px; width: 238px; height: 238px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffd9a8 0, #eea469 48%, #d57a4d 100%);
+    box-shadow: 0 0 54px rgba(239, 164, 105, .26);
+  }
+  .panel-kicker {
+    position: absolute; left: 46px; top: 44px; color: rgba(255, 245, 227, .72);
+    font-family: Georgia, serif; font-size: 15px; letter-spacing: .17em;
+  }
+  .panel-kicker b { display: block; margin-bottom: 8px; color: #f8ebd6; font-family: "Microsoft YaHei", sans-serif; font-size: 17px; letter-spacing: .12em; }
+  .chip { position: absolute; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-family: "Microsoft YaHei", sans-serif; font-size: 17px; font-weight: 600; }
+  .chip.moon { left: 40px; top: 126px; width: 75px; height: 36px; color: #fff3de; background: rgba(255, 243, 222, .13); border: 1px solid rgba(255, 243, 222, .28); transform: rotate(-7deg); }
+  .chip.star { left: 134px; top: 102px; width: 61px; height: 34px; color: #213d35; background: #e9d6a9; transform: rotate(5deg); box-shadow: 0 5px 12px rgba(0,0,0,.12); }
+
+  .poem-card { position: absolute; box-shadow: 0 19px 30px rgba(4, 15, 12, .32), 0 2px 0 rgba(255, 255, 255, .25) inset; }
+  .poem-card.main {
+    left: 42px; top: 178px; width: 342px; min-height: 0; padding: 35px 34px 30px;
+    border-radius: 18px; background: linear-gradient(155deg, #fffaf0 0%, #f5ead6 100%);
+    transform: rotate(-4.8deg); color: var(--ink);
+  }
+  .poem-card.main::before { content: ""; position: absolute; left: 22px; top: 22px; bottom: 22px; width: 1px; background: rgba(176, 70, 46, .28); }
+  .poem-meta { display: flex; align-items: center; gap: 9px; font-family: Georgia, "Times New Roman", serif; font-size: 14px; letter-spacing: .16em; color: var(--accent); text-transform: uppercase; }
+  .poem-meta .cn { font-family: "Microsoft YaHei", sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .12em; }
+  .poem-title { margin: 24px 0 25px; font-family: "STKaiti", "KaiTi", serif; font-weight: 700; font-size: 54px; line-height: 1.1; letter-spacing: .03em; white-space: nowrap; }
+  .poem-body { margin: 0; padding-left: 14px; border-left: 3px solid rgba(176, 70, 46, .42); font-family: "FangSong", "STFangsong", serif; font-size: 31px; line-height: 1.72; letter-spacing: .04em; color: #263a34; }
+  .poem-body span { display: block; }
+  .poem-card.main .sign { margin-top: 25px; display: flex; justify-content: space-between; align-items: center; font-family: "Microsoft YaHei", sans-serif; font-size: 13px; color: #8a7c68; letter-spacing: .09em; }
+  .poem-card.main .sign b { color: var(--accent-dark); font-family: Georgia, serif; font-size: 14px; letter-spacing: .1em; }
+  .poem-card.second {
+    left: 236px; top: 592px; width: 270px; min-height: 0; padding: 22px 22px 20px;
+    border-radius: 15px; background: linear-gradient(145deg, #b54b32 0%, #9f3d28 100%);
+    color: #fff5e2; transform: rotate(5.6deg);
+  }
+  .poem-card.second .poem-meta { color: #f2d5a7; font-size: 13px; }
+  .poem-card.second .poem-meta .cn { font-size: 14px; }
+  .poem-card.second .poem-title { margin: 12px 0 10px; font-size: 21px; line-height: 1.25; color: #fff7e7; letter-spacing: 0; white-space: nowrap; }
+  .poem-card.second .poem-body { border-left: none; padding: 0; font-size: 28px; line-height: 1.4; letter-spacing: .05em; color: #ffebd0; }
+  .poem-card.second .poem-body span { display: block; }
+  .panel-bottom {
+    position: absolute; right: 45px; bottom: 37px; text-align: right; color: rgba(255, 243, 220, .72);
+    font-family: "STKaiti", "KaiTi", serif; font-size: 23px; line-height: 1.36; letter-spacing: .1em; transform: rotate(-1deg);
+  }
+  .panel-bottom b { display: block; font-family: Georgia, serif; font-size: 11px; font-weight: 400; letter-spacing: .2em; margin-top: 8px; opacity: .67; }
+  .tiny-star { position: absolute; width: 10px; height: 10px; background: #f1ca8c; transform: rotate(45deg); opacity: .8; }
+  .tiny-star.s1 { left: 75px; top: 69px; width: 7px; height: 7px; opacity: .55; }
+  .tiny-star.s2 { right: 86px; top: 325px; width: 6px; height: 6px; opacity: .7; }
+  .tiny-star.s3 { right: 68px; bottom: 125px; width: 8px; height: 8px; opacity: .5; }
+</style>
+</head>
+<body>
+<div class="cover" aria-label="浮辞 AI Works 封面">
+  <div class="frame"></div>
+
+  <div class="brand-row">
+    <div class="seal">浮</div>
+    <div class="brand-text">
+      <div class="brand-name">FUCI VERSE WORKS</div>
+      <div class="brand-sub">现代诗生成器 · AI WORKS 文字实验</div>
+    </div>
+  </div>
+
+  <div class="title-wrap">
+    <h1 class="title">浮辞<span class="dot">。</span></h1>
+    <div class="title-stamp">批量<br>造诗</div>
+  </div>
+
+  <p class="tagline">词藻管够，<em>逻辑不包</em>。</p>
+  <p class="lede">一个<strong>完全离线、零模型</strong>的现代诗生成器。<br>点三下鼠标，写一百首不太讲道理的诗。</p>
+
+  <div class="features">
+    <span class="feature">批量造诗</span>
+    <span class="feature">四种腔调</span>
+    <span class="feature">诗卡工坊</span>
+    <span class="feature">纯离线</span>
+  </div>
+
+  <div class="foot"><span class="rule"></span><b>FUCI</b> · 不联网，不调用模型，只调用词藻<span class="rule"></span></div>
+
+  <div class="panel">
+    <div class="sun"></div>
+    <div class="panel-kicker">
+      <b>今天的诗，已经写好了</b>
+      NO MODEL · NO NETWORK · JUST WORDS
+    </div>
+    <span class="chip moon">月亮</span>
+    <span class="chip star">修辞</span>
+    <span class="tiny-star s1"></span><span class="tiny-star s2"></span><span class="tiny-star s3"></span>
+
+    <div class="poem-card main">
+      <div class="poem-meta">01 <span>/</span> <span class="cn">抒情</span></div>
+      <div class="poem-title">倔强的群岛</div>
+      <div class="poem-body">
+        <span>云层关评论了，</span>
+        <span>树影啊，</span>
+        <span>沙漏、矩阵与五克蝉鸣。</span>
+      </div>
+    </div>
+
+    <div class="poem-card second">
+      <div class="poem-meta">04 <span>/</span> <span class="cn">公文</span></div>
+      <div class="poem-title">带刺的放大镜使用说明</div>
+      <div class="poem-body">
+        <span>雪地的存在，</span>
+        <span>以实物为准。</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
